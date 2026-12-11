@@ -1,0 +1,2497 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>RCKT GALA 2K26 — Inscrições & Votação Oficial</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Cinzel, Playfair Display & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Canvas Confetti -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            crimson: {
+              deep: '#3d0001',
+              base: '#5c0002',
+              light: '#7d0a0d',
+            },
+            gold: {
+              light: '#FCE0A6',
+              base: '#f4b95a',
+              dark: '#e59d38',
+              deep: '#9A6014',
+            }
+          },
+          fontFamily: {
+            cinzel: ['Cinzel', 'serif'],
+            playfair: ['Playfair Display', 'serif'],
+            sans: ['Plus Jakarta Sans', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #3d0001;
+      background-image: 
+        radial-gradient(circle at 50% 0%, rgba(92, 0, 2, 0.94) 0%, rgba(61, 0, 1, 0.99) 75%),
+        repeating-linear-gradient(45deg, rgba(0, 0, 0, 0.06) 0px, rgba(0, 0, 0, 0.06) 2px, transparent 2px, transparent 8px);
+      min-height: 100vh;
+      color: #FDF8F0;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Bilhete Dourado Vintage com recortes laterais */
+    .vintage-ticket {
+      position: relative;
+      background: linear-gradient(135deg, #F8CE84 0%, #f4b95a 50%, #e59d38 100%);
+      color: #3d0001;
+      box-shadow: 0 22px 48px -12px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+      -webkit-mask-image: 
+        radial-gradient(circle at 0 0, transparent 14px, black 15px),
+        radial-gradient(circle at 100% 0, transparent 14px, black 15px),
+        radial-gradient(circle at 0 100%, transparent 14px, black 15px),
+        radial-gradient(circle at 100% 100%, transparent 14px, black 15px),
+        radial-gradient(circle at 0 50%, transparent 10px, black 11px),
+        radial-gradient(circle at 100% 50%, transparent 10px, black 11px);
+      -webkit-mask-composite: destination-in;
+      mask-image: 
+        radial-gradient(circle at 0 0, transparent 14px, black 15px),
+        radial-gradient(circle at 100% 0, transparent 14px, black 15px),
+        radial-gradient(circle at 0 100%, transparent 14px, black 15px),
+        radial-gradient(circle at 100% 100%, transparent 14px, black 15px),
+        radial-gradient(circle at 0 50%, transparent 10px, black 11px),
+        radial-gradient(circle at 100% 50%, transparent 10px, black 11px);
+      mask-composite: intersect;
+    }
+
+    /* Mini bilhete clicável (Seleção de categorias na Fase 1 e Opções de Voto na Fase 2) */
+    .mini-ticket {
+      position: relative;
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      -webkit-mask-image: 
+        radial-gradient(circle at 0 0, transparent 8px, black 9px),
+        radial-gradient(circle at 100% 0, transparent 8px, black 9px),
+        radial-gradient(circle at 0 100%, transparent 8px, black 9px),
+        radial-gradient(circle at 100% 100%, transparent 8px, black 9px);
+      -webkit-mask-composite: destination-in;
+      mask-image: 
+        radial-gradient(circle at 0 0, transparent 8px, black 9px),
+        radial-gradient(circle at 100% 0, transparent 8px, black 9px),
+        radial-gradient(circle at 0 100%, transparent 8px, black 9px),
+        radial-gradient(circle at 100% 100%, transparent 8px, black 9px);
+      mask-composite: intersect;
+    }
+
+    .mini-ticket-unselected {
+      background: rgba(61, 0, 1, 0.88);
+      border: 1px solid rgba(244, 185, 90, 0.35);
+      color: #FDF8F0;
+    }
+
+    .mini-ticket-selected {
+      background: linear-gradient(135deg, #F8CE84 0%, #f4b95a 55%, #e59d38 100%);
+      border: 1.5px solid #FCE0A6;
+      color: #3d0001;
+      box-shadow: 0 10px 25px -8px rgba(244, 185, 90, 0.55);
+      transform: translateY(-1px);
+    }
+
+    /* Moldura interna vermelha escura do bilhete */
+    .ticket-inner-border {
+      border: 1.5px solid rgba(92, 0, 2, 0.72);
+      position: relative;
+    }
+    .ticket-inner-border::before {
+      content: '';
+      position: absolute;
+      inset: 3px;
+      border: 1px solid rgba(92, 0, 2, 0.28);
+      pointer-events: none;
+    }
+
+    /* Selo de Cera Dourado Metálico */
+    .wax-seal {
+      background: radial-gradient(circle at 30% 30%, #FCE5B2 0%, #f4b95a 45%, #B5731B 85%, #754509 100%);
+      box-shadow: 
+        0 8px 20px rgba(0, 0, 0, 0.65),
+        inset 0 2px 4px rgba(255, 255, 255, 0.65),
+        inset 0 -3px 6px rgba(61, 0, 1, 0.75);
+      border-radius: 48% 52% 55% 45% / 52% 46% 54% 48%;
+    }
+
+    .fade-slide-enter {
+      animation: fadeSlideIn 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.985);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #3d0001;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #e59d38;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="flex flex-col justify-between selection:bg-gold-base selection:text-crimson-deep">
+
+  <!-- Linhas geométricas sutis de fundo -->
+  <div class="fixed inset-0 pointer-events-none overflow-hidden opacity-20 z-0">
+    <div class="absolute -top-24 -left-24 w-72 h-72 border border-gold-base rotate-45"></div>
+    <div class="absolute top-1/3 -right-32 w-80 h-80 border border-gold-base rotate-12"></div>
+    <div class="absolute -bottom-24 left-10 w-64 h-64 border border-gold-base -rotate-12"></div>
+  </div>
+
+  <!-- Toast Customizado -->
+  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden transition-all duration-300 max-w-[92vw]">
+    <div class="bg-gold-light text-crimson-deep font-semibold text-xs sm:text-sm px-4 py-3 rounded-2xl shadow-2xl border border-crimson-base/30 flex items-center gap-2 text-center">
+      <span id="toast-icon" class="shrink-0">✨</span>
+      <span id="toast-message">Mensagem</span>
+    </div>
+  </div>
+
+  <!-- Container Principal -->
+  <main class="relative z-10 w-full max-w-lg mx-auto px-4 pt-5 pb-8 flex-1 flex flex-col">
+
+    <!-- ==================== CABEÇALHO OFICIAL PERSISTENTE ==================== -->
+    <header class="flex flex-col items-center text-center space-y-2.5 mb-5">
+      <div class="wax-seal w-20 h-20 flex items-center justify-center p-1.5 transform -rotate-3">
+        <div class="w-full h-full rounded-full border-2 border-crimson-deep/45 flex flex-col items-center justify-center shadow-inner">
+          <span class="font-cinzel font-extrabold text-[11px] tracking-widest text-crimson-deep leading-none">ROCKET</span>
+          <span class="text-[8px] font-bold tracking-[0.2em] text-crimson-deep/85 mt-0.5">2K26</span>
+        </div>
+      </div>
+
+      <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-crimson-deep/95 border border-gold-base/45 text-gold-base text-[11px] font-bold tracking-[0.2em] uppercase">
+        <span>RCKT GALA 2K26 • 12/12</span>
+      </div>
+
+      <h1 class="font-cinzel text-3xl sm:text-4xl font-extrabold text-gold-light tracking-wide leading-tight drop-shadow">
+        RCKT GALA 2K26
+      </h1>
+
+      <!-- Indicador Global da Fase Ativa (Sincronizado com Firestore) -->
+      <div id="global-phase-badge" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-gold-base/15 border border-gold-base/45 text-gold-light text-xs font-bold shadow">
+        <span id="global-phase-dot" class="w-2.5 h-2.5 rounded-full bg-gold-base animate-pulse"></span>
+        <span id="global-phase-label">FASE 1 • INSCRIÇÕES & INDICAÇÕES ABERTAS</span>
+      </div>
+    </header>
+
+    <!-- ======================================================================== -->
+    <!-- FASE 1: INSCRIÇÕES & INDICAÇÕES ABERTAS (phase === 'INSCRICOES')         -->
+    <!-- ======================================================================== -->
+    <section id="phase-view-inscricoes" class="fade-slide-enter space-y-5">
+
+      <!-- Banner de Contagem Regressiva & Aviso de Bloqueio da Votação -->
+      <div class="vintage-ticket rounded-2xl p-2.5">
+        <div class="ticket-inner-border rounded-xl p-4 text-center space-y-2.5">
+          <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-crimson-deep/15 text-crimson-deep text-[10px] font-extrabold uppercase tracking-widest">
+            <span>🔒 VOTAÇÃO BLOQUEADA DURANTE AS INSCRIÇÕES</span>
+          </div>
+
+          <p id="voting-opens-message" class="text-xs sm:text-sm font-semibold text-crimson-deep leading-snug">
+            As votações abrem em <strong class="underline">12/12/2026 às 19:00</strong> assim que encerrarmos as inscrições!
+          </p>
+
+          <!-- Contador Regressivo em Tempo Real -->
+          <div id="countdown-grid" class="grid grid-cols-4 gap-1.5 max-w-xs mx-auto pt-1">
+            <div class="bg-crimson-deep text-gold-light rounded-lg py-1.5 px-1 shadow-inner">
+              <span id="cd-days" class="block font-cinzel font-extrabold text-base sm:text-lg leading-none">00</span>
+              <span class="block text-[9px] uppercase tracking-wider text-gold-base/85 mt-0.5">Dias</span>
+            </div>
+            <div class="bg-crimson-deep text-gold-light rounded-lg py-1.5 px-1 shadow-inner">
+              <span id="cd-hours" class="block font-cinzel font-extrabold text-base sm:text-lg leading-none">00</span>
+              <span class="block text-[9px] uppercase tracking-wider text-gold-base/85 mt-0.5">Horas</span>
+            </div>
+            <div class="bg-crimson-deep text-gold-light rounded-lg py-1.5 px-1 shadow-inner">
+              <span id="cd-mins" class="block font-cinzel font-extrabold text-base sm:text-lg leading-none">00</span>
+              <span class="block text-[9px] uppercase tracking-wider text-gold-base/85 mt-0.5">Min</span>
+            </div>
+            <div class="bg-crimson-deep text-gold-light rounded-lg py-1.5 px-1 shadow-inner">
+              <span id="cd-secs" class="block font-cinzel font-extrabold text-base sm:text-lg leading-none">00</span>
+              <span class="block text-[9px] uppercase tracking-wider text-gold-base/85 mt-0.5">Seg</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Manifesto Oficial -->
+      <details class="group bg-crimson-deep/85 backdrop-blur-md border border-gold-base/35 rounded-2xl shadow-xl overflow-hidden" open>
+        <summary class="list-none px-4 py-3.5 flex items-center justify-between cursor-pointer select-none">
+          <div class="flex items-center gap-2">
+            <span class="text-gold-base">📜</span>
+            <span class="font-cinzel font-bold text-xs sm:text-sm text-gold-light tracking-wider uppercase">Manifesto RCKT GALA 2K26</span>
+          </div>
+          <span class="text-gold-base text-xs transition-transform group-open:rotate-180">▼</span>
+        </summary>
+        <div class="px-4 pb-4 pt-1 border-t border-gold-base/20 space-y-2.5 text-xs sm:text-sm leading-relaxed text-amber-50/90">
+          <p>
+            O <strong class="text-gold-base">RCKT GALA</strong> é a noite em que celebramos quem colocou a mão na massa ao longo de <strong class="text-gold-base">2K26</strong>. Cada categoria existe para honrar adolescentes e líderes que serviram, cuidaram e ajudaram o ministério a acontecer, muitas vezes nos bastidores, sem holofote nenhum.
+          </p>
+          <p>
+            Por isso, esta <strong class="text-white underline decoration-gold-base/70">não é uma votação de popularidade</strong> nem um jogo para amigos votarem em amigos. Antes de escolher, pense em quem você viu servir com dedicação, alegria e constância: na recepção, no louvor, na mídia, no cuidado com as pessoas, no GDC.
+          </p>
+          <p class="font-playfair italic text-sm sm:text-base text-gold-light pt-1 text-center">
+            “Vote com sinceridade. O seu voto é uma forma de dizer: ‘obrigado, a gente viu você servir’.”
+          </p>
+        </div>
+      </details>
+
+      <!-- Formulário Exclusivo da Fase 1: Inscrição ou Indicação -->
+      <div class="bg-crimson-deep/85 backdrop-blur-md border border-gold-base/45 rounded-2xl p-4 sm:p-5 shadow-2xl space-y-4">
+        <div class="space-y-1">
+          <span class="text-[11px] font-bold uppercase tracking-[0.18em] text-gold-base">FASE 1 • CADASTRO OFICIAL</span>
+          <h2 class="font-cinzel text-xl sm:text-2xl font-extrabold text-gold-light">
+            Inscrição ou Indicação
+          </h2>
+          <p class="text-xs text-amber-100/80 leading-relaxed">
+            Todos precisam se inscrever ou ser indicados primeiro. Quando a Fase 2 abrir, apenas quem estiver inscrito poderá votar e aparecerá nas opções!
+          </p>
+        </div>
+
+        <!-- Seletor de Modo: Auto-inscrição vs Indicar colega/louvor -->
+        <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-black/40 border border-gold-base/30">
+          <button
+            type="button"
+            id="mode-self-btn"
+            onclick="setNominationMode('self')"
+            class="py-2.5 px-2.5 rounded-lg text-xs font-bold transition bg-gold-base text-crimson-deep cursor-pointer shadow"
+          >
+            🙋‍♂️ Quero me inscrever
+          </button>
+          <button
+            type="button"
+            id="mode-other-btn"
+            onclick="setNominationMode('other')"
+            class="py-2.5 px-2.5 rounded-lg text-xs font-bold transition text-amber-100/75 hover:text-gold-light cursor-pointer"
+          >
+            🌟 Indicar colega / louvor
+          </button>
+        </div>
+
+        <!-- Campos de Nome / Louvor -->
+        <div class="space-y-3">
+          <div>
+            <label id="nominee-name-label" for="nominee-name" class="block text-xs uppercase tracking-wider text-gold-base font-semibold mb-1">
+              Seu Nome ou Apelido no Rocket <span class="text-gold-light">*</span>
+            </label>
+            <input
+              type="text"
+              id="nominee-name"
+              placeholder="Ex: Lucas Silva"
+              autocomplete="off"
+              class="w-full px-4 py-3 rounded-xl bg-black/40 border border-gold-base/45 text-white placeholder-amber-200/35 focus:outline-none focus:border-gold-light focus:ring-2 focus:ring-gold-base/25 transition text-sm sm:text-base"
+            />
+          </div>
+
+          <div id="nominator-box" class="hidden">
+            <label for="nominator-name" class="block text-xs uppercase tracking-wider text-gold-base/90 font-semibold mb-1">
+              Seu Nome (quem está indicando) <span class="text-gold-light">*</span>
+            </label>
+            <input
+              type="text"
+              id="nominator-name"
+              placeholder="Seu nome no Rocket..."
+              autocomplete="off"
+              class="w-full px-4 py-2.5 rounded-xl bg-black/40 border border-gold-base/35 text-white placeholder-amber-200/35 focus:outline-none focus:border-gold-light text-sm"
+            />
+          </div>
+
+          <div id="whatsapp-box">
+            <label for="nominee-whatsapp" class="block text-xs uppercase tracking-wider text-gold-base/90 font-semibold mb-1">
+              WhatsApp <span class="text-amber-200/45 lowercase font-normal">(opcional)</span>
+            </label>
+            <input
+              type="tel"
+              id="nominee-whatsapp"
+              placeholder="Ex: (35) 99999-9999"
+              autocomplete="tel"
+              class="w-full px-4 py-2.5 rounded-xl bg-black/40 border border-gold-base/35 text-white placeholder-amber-200/35 focus:outline-none focus:border-gold-light text-sm"
+            />
+          </div>
+        </div>
+
+        <!-- Seleção das 8 Categorias Oficiais -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs uppercase tracking-wider font-bold text-gold-base">Selecione as categorias (mín. 1):</span>
+            <span id="stage1-selected-count" class="text-[11px] font-bold text-gold-light bg-black/45 px-2.5 py-0.5 rounded-full border border-gold-base/35">0 selecionadas</span>
+          </div>
+
+          <div id="stage1-categories-grid" class="space-y-2">
+            <!-- Renderizado via JS -->
+          </div>
+
+          <!-- Campo Obrigatório Extra: Dupla do Ano -->
+          <div id="stage1-dupla-box" class="hidden fade-slide-enter bg-gold-base/15 border border-gold-base/60 rounded-xl p-3.5 space-y-1.5">
+            <label for="stage1-dupla-partner" class="block text-xs font-bold uppercase tracking-wider text-gold-light">
+              🤝 Nome do Parceiro(a) para Dupla do Ano <span class="text-white">*</span>
+            </label>
+            <input
+              type="text"
+              id="stage1-dupla-partner"
+              placeholder="Ex: Pedro Henrique (exibirá 'Você & Pedro Henrique')"
+              class="w-full px-3.5 py-2.5 rounded-lg bg-crimson-deep/95 border border-gold-base/55 text-white placeholder-amber-200/40 focus:outline-none focus:border-gold-light text-sm"
+            />
+          </div>
+
+          <!-- Campo Adaptado Extra: Música do Ano (Louvor / Banda) -->
+          <div id="stage1-musica-box" class="hidden fade-slide-enter bg-gold-base/15 border border-gold-base/60 rounded-xl p-3.5 space-y-1.5">
+            <label for="stage1-musica-title" class="block text-xs font-bold uppercase tracking-wider text-gold-light">
+              🎵 Nome do Louvor / Banda (Música do Ano) <span class="text-white">*</span>
+            </label>
+            <input
+              type="text"
+              id="stage1-musica-title"
+              placeholder="Ex: Santo Espírito - Laura Souguellis"
+              class="w-full px-3.5 py-2.5 rounded-lg bg-crimson-deep/95 border border-gold-base/55 text-white placeholder-amber-200/40 focus:outline-none focus:border-gold-light text-sm"
+            />
+            <p class="text-[11px] text-amber-100/75">
+              Se você também marcou categorias pessoais acima, seu nome será inscrito nelas e este louvor entrará em <strong>Música do Ano</strong>.
+            </p>
+          </div>
+        </div>
+
+        <!-- Botão Confirmar Inscrição / Indicação -->
+        <button
+          id="btn-submit-nomination"
+          onclick="submitNomination()"
+          class="w-full py-4 px-5 rounded-xl bg-gradient-to-r from-gold-base via-gold-light to-gold-base text-crimson-deep font-cinzel font-extrabold text-sm sm:text-base tracking-wider shadow-xl shadow-black/50 hover:brightness-105 active:scale-[0.98] transition flex items-center justify-center gap-2 cursor-pointer"
+        >
+          <span>CONFIRMAR INSCRIÇÃO / INDICAÇÃO</span>
+          <span>🎟️</span>
+        </button>
+      </div>
+
+      <!-- Mural de Inscritos & Indicados em Tempo Real -->
+      <div class="bg-crimson-deep/85 backdrop-blur-md border border-gold-base/40 rounded-2xl p-4 sm:p-5 shadow-2xl space-y-4">
+        <div class="flex items-center justify-between border-b border-gold-base/25 pb-3">
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-[0.2em] text-gold-base">AO VIVO • FIRESTORE</span>
+            <h3 class="font-cinzel font-extrabold text-lg text-gold-light leading-tight">
+              Mural de Inscritos & Indicados
+            </h3>
+          </div>
+          <span id="mural-total-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-gold-base/15 border border-gold-base/40 text-gold-light">
+            0 concorrentes
+          </span>
+        </div>
+
+        <p class="text-xs text-amber-100/75">
+          Estes são todos os concorrentes que já garantiram vaga e aparecerão como opções clicáveis quando as votações abrirem:
+        </p>
+
+        <div id="mural-categories-list" class="space-y-3">
+          <!-- Renderizado em tempo real -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================== -->
+    <!-- FASE 2: VOTAÇÃO OFICIAL ABERTA (phase === 'VOTACAO')                     -->
+    <!-- ======================================================================== -->
+    <section id="phase-view-votacao" class="hidden fade-slide-enter space-y-4">
+
+      <!-- SUB-TELA 2A: VALIDAÇÃO DO ELEITOR INSCRITO -->
+      <div id="vote-voter-gate" class="bg-crimson-deep/85 backdrop-blur-md border border-gold-base/45 rounded-2xl p-5 shadow-2xl space-y-4">
+        <div class="text-center space-y-1.5">
+          <span class="inline-block px-3 py-0.5 rounded-full bg-gold-base/15 border border-gold-base/35 text-[10px] font-bold uppercase tracking-[0.2em] text-gold-base">
+            INSCRIÇÕES ENCERRADAS • VOTAÇÃO LIBERADA
+          </span>
+          <h2 class="font-cinzel text-2xl font-extrabold text-gold-light">
+            Identifique-se para Votar
+          </h2>
+          <p class="text-xs text-amber-100/80 leading-relaxed">
+            Busque ou digite o seu nome inscrito na Fase 1 (é necessário estar inscrito em pelo menos 1 categoria para votar).
+          </p>
+        </div>
+
+        <div class="space-y-3">
+          <div class="relative">
+            <label for="voter-name-input" class="block text-xs uppercase tracking-wider text-gold-base font-semibold mb-1">
+              Seu Nome Inscrito no Rocket <span class="text-gold-light">*</span>
+            </label>
+            <input
+              type="text"
+              id="voter-name-input"
+              oninput="filterEnrolledSuggestions(this.value)"
+              placeholder="Comece a digitar seu nome..."
+              autocomplete="off"
+              class="w-full px-4 py-3.5 rounded-xl bg-black/40 border border-gold-base/55 text-white placeholder-amber-200/35 focus:outline-none focus:border-gold-light focus:ring-2 focus:ring-gold-base/25 text-base"
+            />
+            <!-- Lista de Autocompletar Rápida dos Inscritos -->
+            <div id="voter-autocomplete-list" class="hidden mt-1.5 max-h-40 overflow-y-auto rounded-xl bg-crimson-deep border border-gold-base/45 divide-y divide-gold-base/15 shadow-xl">
+              <!-- Preenchido via JS -->
+            </div>
+          </div>
+
+          <button
+            onclick="unlockVotingBallot()"
+            class="w-full py-4 px-5 rounded-xl bg-gradient-to-r from-gold-base via-gold-light to-gold-base text-crimson-deep font-cinzel font-extrabold text-sm tracking-wider shadow-xl hover:brightness-105 active:scale-[0.98] transition flex items-center justify-center gap-2 cursor-pointer"
+          >
+            <span>VALIDAR E ABRIR CÉDULA</span>
+            <span>→</span>
+          </button>
+
+          <!-- Desbloqueio para Eleitor Convidado (Exibido somente se a Organização ativar no Painel) -->
+          <div id="guest-voter-box" class="hidden pt-2 border-t border-gold-base/20 text-center space-y-2">
+            <p class="text-[11px] text-amber-200/75">
+              A organização liberou acesso para eleitores convidados que não se inscreveram na Fase 1:
+            </p>
+            <button
+              type="button"
+              onclick="unlockGuestVoter()"
+              class="w-full py-2.5 px-4 rounded-xl bg-white/10 border border-gold-base/40 text-gold-light font-bold text-xs uppercase tracking-wider hover:bg-gold-base hover:text-crimson-deep transition cursor-pointer"
+            >
+              Entrar como Eleitor Convidado
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB-TELA 2B: FLUXO RÁPIDO BILHETE POR BILHETE COM OPÇÕES CLICÁVEIS -->
+      <div id="vote-ballot-flow" class="hidden space-y-4">
+        <!-- Barra do Eleitor -->
+        <div class="bg-crimson-deep/90 border border-gold-base/40 rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <span class="block text-[10px] uppercase tracking-wider text-gold-base font-bold">ELEITOR VALIDADO</span>
+            <p id="active-voter-label" class="text-xs text-white font-semibold truncate">-</p>
+          </div>
+          <button
+            type="button"
+            onclick="changeVoter()"
+            class="shrink-0 text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-lg bg-white/10 text-gold-light hover:bg-gold-base hover:text-crimson-deep transition cursor-pointer"
+          >
+            Trocar
+          </button>
+        </div>
+
+        <!-- Barra de Progresso -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between text-xs font-semibold tracking-wider uppercase">
+            <span class="text-gold-base">CÉDULA OFICIAL</span>
+            <span id="vote-step-counter" class="text-gold-light bg-crimson-deep/85 px-2.5 py-0.5 rounded-full border border-gold-base/35">1 de 8</span>
+          </div>
+          <div class="w-full h-2 bg-crimson-deep rounded-full overflow-hidden border border-gold-base/25">
+            <div id="vote-progress-bar" class="h-full bg-gradient-to-r from-gold-dark to-gold-light transition-all duration-300 rounded-full" style="width: 12.5%"></div>
+          </div>
+        </div>
+
+        <!-- Bilhete Dourado Vintage da Categoria -->
+        <div id="vote-ticket-card" class="vintage-ticket rounded-2xl p-3">
+          <div class="ticket-inner-border rounded-xl p-4 sm:p-5 flex flex-col items-center text-center">
+            <span class="text-[10px] font-bold tracking-[0.22em] uppercase text-crimson-base/85 mb-1">CATEGORIA OFICIAL</span>
+            <h2 id="vote-cat-title" class="font-playfair text-2xl sm:text-3xl font-extrabold text-crimson-deep leading-tight mb-2">
+              Rocket Revelação
+            </h2>
+            <div class="w-12 h-[1.5px] bg-crimson-base/40 mb-2"></div>
+            <p id="vote-cat-desc" class="text-xs sm:text-sm font-medium text-crimson-deep/90 leading-snug max-w-sm">
+              Alguém que chegou este ano e já marcou presença.
+            </p>
+          </div>
+        </div>
+
+        <!-- Opções Inscritas na Fase 1 (Cards/Tickets Dourados Clicáveis) -->
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between px-1">
+            <span class="text-xs uppercase tracking-wider font-bold text-gold-base">Toque para escolher seu voto:</span>
+            <span id="vote-options-count" class="text-[11px] text-amber-200/70">0 opções</span>
+          </div>
+
+          <div id="vote-options-container" class="space-y-2 max-h-[42vh] overflow-y-auto pr-1">
+            <!-- Renderizado dinamicamente com os inscritos da Fase 1 -->
+          </div>
+        </div>
+
+        <!-- Navegação Rápida -->
+        <div class="space-y-2 pt-1">
+          <button
+            id="btn-vote-next"
+            onclick="nextVoteStep()"
+            class="w-full py-4 px-6 rounded-xl bg-gradient-to-r from-gold-base via-gold-light to-gold-base text-crimson-deep font-cinzel font-extrabold text-sm sm:text-base tracking-wider shadow-xl shadow-black/45 hover:brightness-105 active:scale-[0.98] transition flex items-center justify-center gap-2 cursor-pointer"
+          >
+            <span id="btn-vote-next-label">PRÓXIMA CATEGORIA</span>
+            <span class="text-lg leading-none">→</span>
+          </button>
+
+          <div class="flex items-center justify-between px-1">
+            <button
+              type="button"
+              onclick="prevVoteStep()"
+              class="text-xs font-semibold uppercase tracking-wider text-amber-200/75 hover:text-gold-light py-2 px-3 rounded-lg hover:bg-white/5 transition flex items-center gap-1 cursor-pointer"
+            >
+              <span>←</span>
+              <span>Anterior</span>
+            </button>
+
+            <button
+              type="button"
+              onclick="openVoteReview()"
+              class="text-xs font-semibold uppercase tracking-wider text-gold-base hover:text-gold-light py-2 px-3 rounded-lg hover:bg-white/5 transition cursor-pointer"
+            >
+              Revisar Tudo
+            </button>
+
+            <button
+              type="button"
+              onclick="skipVoteStep()"
+              class="text-xs font-semibold uppercase tracking-wider text-amber-200/75 hover:text-gold-light py-2 px-3 rounded-lg hover:bg-white/5 transition flex items-center gap-1 cursor-pointer"
+            >
+              <span>Pular</span>
+              <span>»</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB-TELA 2C: REVISÃO DAS ESCOLHAS -->
+      <div id="vote-review-flow" class="hidden fade-slide-enter space-y-4">
+        <div class="text-center space-y-1">
+          <span class="text-xs font-bold tracking-[0.2em] uppercase text-gold-base">CONFIRA SUA CÉDULA</span>
+          <h2 class="font-cinzel text-2xl font-extrabold text-gold-light">
+            Resumo dos Seus Votos
+          </h2>
+          <p class="text-xs text-amber-100/75">
+            Toque em qualquer categoria se quiser alterar antes de confirmar.
+          </p>
+        </div>
+
+        <div id="vote-review-list" class="space-y-2 max-h-[50vh] overflow-y-auto pr-1"></div>
+
+        <div class="space-y-2.5 pt-1">
+          <button
+            id="btn-final-submit-votes"
+            onclick="submitFinalBallot()"
+            class="w-full py-4 px-6 rounded-xl bg-gradient-to-r from-gold-base via-gold-light to-gold-base text-crimson-deep font-cinzel font-extrabold text-sm sm:text-base tracking-wider shadow-xl shadow-black/50 hover:brightness-105 active:scale-[0.98] transition flex items-center justify-center gap-2 cursor-pointer"
+          >
+            <span>CONFIRMAR E ENVIAR VOTOS</span>
+            <span>✨</span>
+          </button>
+
+          <button
+            type="button"
+            onclick="editVoteCategory(categories.length - 1)"
+            class="w-full py-2 text-xs font-semibold uppercase tracking-wider text-amber-200/70 hover:text-gold-light transition cursor-pointer"
+          >
+            ← Voltar para as categorias
+          </button>
+        </div>
+      </div>
+
+      <!-- SUB-TELA 2D: COMPROVANTE OFICIAL DE VOTO RCKT GALA 2K26 -->
+      <div id="vote-receipt-flow" class="hidden fade-slide-enter space-y-5 text-center">
+        <div class="space-y-2">
+          <div class="wax-seal w-16 h-16 mx-auto flex items-center justify-center">
+            <span class="text-2xl text-crimson-deep font-bold">✓</span>
+          </div>
+          <h2 class="font-cinzel text-2xl sm:text-3xl font-extrabold text-gold-light">
+            VOTO REGISTRADO COM SUCESSO!
+          </h2>
+          <p class="text-xs sm:text-sm text-amber-100/85 max-w-xs mx-auto">
+            Tire print do seu bilhete abaixo. Nos vemos no tapete vermelho!
+          </p>
+        </div>
+
+        <div class="vintage-ticket rounded-2xl p-3 text-left">
+          <div class="ticket-inner-border rounded-xl p-5 space-y-3">
+            <div class="flex items-center justify-between border-b border-crimson-base/30 pb-2.5">
+              <div>
+                <span class="block text-[10px] font-bold tracking-[0.2em] uppercase text-crimson-base/85">COMPROVANTE OFICIAL DE VOTO</span>
+                <h3 class="font-cinzel font-extrabold text-lg text-crimson-deep leading-tight">RCKT GALA 2K26</h3>
+              </div>
+              <div class="text-right">
+                <span class="block text-[10px] font-bold uppercase text-crimson-base/85">DATA</span>
+                <span class="font-cinzel font-bold text-sm text-crimson-deep">12/12</span>
+              </div>
+            </div>
+
+            <div class="space-y-1 text-xs text-crimson-deep">
+              <div class="flex items-center justify-between">
+                <span>Eleitor: <strong id="receipt-voter-name">-</strong></span>
+                <span>Votadas: <strong id="receipt-voted-count">0/8</strong></span>
+              </div>
+            </div>
+
+            <div class="bg-crimson-deep/10 rounded-lg p-2.5 text-center border border-crimson-base/20">
+              <p class="font-playfair italic text-xs text-crimson-deep font-semibold">
+                “Obrigado, a gente viu você servir.”
+              </p>
+            </div>
+
+            <div class="flex items-center justify-between text-[10px] font-mono text-crimson-deep/80 pt-1">
+              <span id="receipt-ticket-id">ID: #RCKT-2026</span>
+              <span id="receipt-timestamp">Confirmado</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <button
+            onclick="copyVoteReceipt()"
+            class="py-3 px-4 rounded-xl bg-crimson-deep/90 border border-gold-base/50 text-gold-light font-semibold text-xs uppercase tracking-wider hover:bg-crimson-base transition flex items-center justify-center gap-1.5 cursor-pointer"
+          >
+            <span>📋</span>
+            <span>Copiar Recibo</span>
+          </button>
+
+          <button
+            onclick="resetForNextVoter()"
+            class="py-3 px-4 rounded-xl bg-gold-base text-crimson-deep font-bold text-xs uppercase tracking-wider hover:brightness-105 transition flex items-center justify-center gap-1.5 cursor-pointer"
+          >
+            <span>↻</span>
+            <span>Outro Eleitor</span>
+          </button>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ======================================================================== -->
+    <!-- FASE 3: VOTAÇÃO ENCERRADA / CERIMÔNIA (phase === 'ENCERRADO')            -->
+    <!-- ======================================================================== -->
+    <section id="phase-view-encerrado" class="hidden fade-slide-enter space-y-5 text-center py-4">
+      <div class="vintage-ticket rounded-2xl p-3">
+        <div class="ticket-inner-border rounded-xl p-6 sm:p-8 space-y-4">
+          <div class="wax-seal w-16 h-16 mx-auto flex items-center justify-center">
+            <span class="font-cinzel font-extrabold text-xs text-crimson-deep">GALA</span>
+          </div>
+
+          <span class="block text-[11px] font-bold tracking-[0.22em] uppercase text-crimson-base">
+            URNAS ENCERRADAS
+          </span>
+
+          <h2 class="font-cinzel text-2xl sm:text-3xl font-extrabold text-crimson-deep leading-tight">
+            Votações Encerradas!
+          </h2>
+
+          <div class="w-16 h-[1.5px] bg-crimson-base/40 mx-auto"></div>
+
+          <p class="text-xs sm:text-sm font-medium text-crimson-deep/90 leading-relaxed">
+            Obrigado a todos que inscreveram, indicaram e votaram com sinceridade! Os vencedores de cada categoria serão revelados <strong>ao vivo na noite do RCKT GALA 2K26</strong>.
+          </p>
+
+          <div class="bg-crimson-deep/10 rounded-xl p-3 border border-crimson-base/20">
+            <p class="font-playfair italic text-sm text-crimson-deep font-bold">
+              “Obrigado, a gente viu você servir.” ✨
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Rodapé Discreto com Acesso ao Painel da Organização -->
+  <footer class="relative z-10 w-full max-w-lg mx-auto px-4 pb-5 pt-2 text-center">
+    <div class="flex items-center justify-center gap-3 text-[11px] text-amber-200/45">
+      <span>ELEVE • RCKT GALA 2K26</span>
+      <span>•</span>
+      <button
+        onclick="openAdminModal()"
+        class="underline decoration-amber-200/35 hover:text-gold-base transition cursor-pointer"
+      >
+        Área da Organização
+      </button>
+    </div>
+  </footer>
+
+  <!-- ==================== MODAL PAINEL DA ORGANIZAÇÃO ==================== -->
+  <div id="admin-modal" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-crimson-deep border border-gold-base/55 rounded-2xl w-full max-w-xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
+      
+      <!-- Header Modal -->
+      <div class="p-4 border-b border-gold-base/25 flex items-center justify-between bg-crimson-base/60">
+        <div>
+          <h3 class="font-cinzel font-bold text-gold-light text-base">PAINEL DA ORGANIZAÇÃO</h3>
+          <p class="text-[11px] text-amber-200/80">RCKT GALA 2K26 • Controle Global em Tempo Real</p>
+        </div>
+        <button
+          onclick="closeAdminModal()"
+          class="w-8 h-8 rounded-full bg-white/10 text-gold-light hover:bg-white/20 flex items-center justify-center text-sm cursor-pointer"
+        >
+          ✕
+        </button>
+      </div>
+
+      <!-- Tela de PIN -->
+      <div id="admin-pin-view" class="p-6 text-center space-y-4">
+        <div class="wax-seal w-12 h-12 mx-auto flex items-center justify-center text-crimson-deep font-bold text-lg">
+          🔒
+        </div>
+        <div>
+          <h4 class="font-playfair font-bold text-lg text-gold-light">Acesso da Liderança</h4>
+          <p class="text-xs text-amber-100/75 mt-1">Digite o código de acesso restrito da organização</p>
+        </div>
+        <input
+          type="password"
+          id="admin-pin-input"
+          inputmode="numeric"
+          maxlength="6"
+          placeholder="••••"
+          autocomplete="off"
+          class="w-40 mx-auto text-center tracking-[0.4em] text-xl font-bold py-3 px-4 rounded-xl bg-black/40 border border-gold-base/50 text-gold-light focus:outline-none focus:border-gold-light"
+        />
+        <div>
+          <button
+            onclick="verifyAdminPin()"
+            class="w-full py-3.5 rounded-xl bg-gold-base text-crimson-deep font-cinzel font-extrabold text-sm tracking-wider hover:brightness-105 transition cursor-pointer"
+          >
+            DESBLOQUEAR PAINEL
+          </button>
+        </div>
+      </div>
+
+      <!-- Tela Interna do Painel (3 Abas) -->
+      <div id="admin-dashboard-view" class="hidden flex-1 flex flex-col overflow-hidden">
+        <!-- Navegação por Abas -->
+        <div class="grid grid-cols-3 border-b border-gold-base/25 bg-black/40">
+          <button
+            id="tab-btn-phases"
+            onclick="switchAdminTab('phases')"
+            class="py-3 px-2 text-[11px] sm:text-xs font-cinzel font-bold tracking-wider border-b-2 border-gold-base text-gold-light bg-gold-base/10 transition cursor-pointer"
+          >
+            ⚙️ Fases & Datas
+          </button>
+          <button
+            id="tab-btn-nominees"
+            onclick="switchAdminTab('nominees')"
+            class="py-3 px-2 text-[11px] sm:text-xs font-cinzel font-bold tracking-wider border-b-2 border-transparent text-amber-200/65 hover:text-gold-light transition cursor-pointer"
+          >
+            🎟️ Inscritos (<span id="tab-nominees-count">0</span>)
+          </button>
+          <button
+            id="tab-btn-votes"
+            onclick="switchAdminTab('votes')"
+            class="py-3 px-2 text-[11px] sm:text-xs font-cinzel font-bold tracking-wider border-b-2 border-transparent text-amber-200/65 hover:text-gold-light transition cursor-pointer"
+          >
+            🏆 Apuração (<span id="tab-votes-count">0</span>)
+          </button>
+        </div>
+
+        <!-- ABA 1: CONTROLE DE FASES & DATAS -->
+        <div id="admin-tab-phases" class="p-4 sm:p-5 overflow-y-auto space-y-5 flex-1">
+          <!-- Indicador de Status Atual ao Vivo -->
+          <div class="bg-black/35 border border-gold-base/40 rounded-xl p-3.5 flex items-center justify-between gap-2">
+            <div>
+              <span class="block text-[10px] font-bold uppercase tracking-widest text-gold-base">STATUS GLOBAL AO VIVO</span>
+              <span id="admin-live-phase-text" class="font-cinzel font-extrabold text-sm text-gold-light">Fase 1: Inscrições Abertas</span>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-[10px] font-bold">
+              ● Sincronizado
+            </span>
+          </div>
+
+          <!-- Botões Grandes para Mudar a Fase Global do Site -->
+          <div class="space-y-2.5">
+            <span class="block text-xs font-bold uppercase tracking-wider text-gold-base">Alternar Fase Global do Site Agora:</span>
+
+            <button
+              id="phase-btn-INSCRICOES"
+              onclick="setGlobalPhase('INSCRICOES')"
+              class="w-full text-left p-3.5 rounded-xl border transition flex items-center justify-between gap-3 cursor-pointer"
+            >
+              <div>
+                <span class="block font-cinzel font-bold text-sm text-gold-light">1. Fase 1: Inscrições & Indicações Abertas</span>
+                <span class="block text-[11px] text-amber-100/75 mt-0.5">Site inteiro no modo de cadastro. Votação permanece bloqueada.</span>
+              </div>
+              <span class="phase-indicator text-lg font-bold text-gold-base">●</span>
+            </button>
+
+            <button
+              id="phase-btn-VOTACAO"
+              onclick="setGlobalPhase('VOTACAO')"
+              class="w-full text-left p-3.5 rounded-xl border transition flex items-center justify-between gap-3 cursor-pointer"
+            >
+              <div>
+                <span class="block font-cinzel font-bold text-sm text-gold-light">2. Fase 2: Encerrar Inscrições & Abrir Votações</span>
+                <span class="block text-[11px] text-amber-100/75 mt-0.5">Encerra cadastros e vira todos os celulares para a cédula de votação.</span>
+              </div>
+              <span class="phase-indicator text-lg font-bold text-gold-base">○</span>
+            </button>
+
+            <button
+              id="phase-btn-ENCERRADO"
+              onclick="setGlobalPhase('ENCERRADO')"
+              class="w-full text-left p-3.5 rounded-xl border transition flex items-center justify-between gap-3 cursor-pointer"
+            >
+              <div>
+                <span class="block font-cinzel font-bold text-sm text-gold-light">3. Fase 3: Encerrar Votação (Cerimônia)</span>
+                <span class="block text-[11px] text-amber-100/75 mt-0.5">Fecha as urnas e exibe a tela de revelação ao vivo no RCKT GALA.</span>
+              </div>
+              <span class="phase-indicator text-lg font-bold text-gold-base">○</span>
+            </button>
+          </div>
+
+          <!-- Agendamento de Data/Hora e Troca Automática -->
+          <div class="bg-black/35 border border-gold-base/30 rounded-xl p-4 space-y-3">
+            <span class="block text-xs font-bold uppercase tracking-wider text-gold-base">⏰ Data & Hora de Abertura das Votações</span>
+
+            <div>
+              <label for="admin-voting-datetime" class="block text-[11px] text-amber-100/80 mb-1">
+                Quando encerram as inscrições e abrem as votações:
+              </label>
+              <input
+                type="datetime-local"
+                id="admin-voting-datetime"
+                class="w-full px-3 py-2.5 rounded-lg bg-crimson-deep border border-gold-base/45 text-white text-xs sm:text-sm focus:outline-none focus:border-gold-light"
+              />
+            </div>
+
+            <label class="flex items-start gap-2.5 cursor-pointer select-none pt-1">
+              <input
+                type="checkbox"
+                id="admin-auto-switch-toggle"
+                class="mt-0.5 w-4 h-4 accent-amber-500 rounded cursor-pointer"
+              />
+              <span class="text-xs text-amber-100/90 leading-snug">
+                <strong>Virar automaticamente para Votação na data definida</strong> quando o contador regressivo zerar.
+              </span>
+            </label>
+
+            <label class="flex items-start gap-2.5 cursor-pointer select-none pt-1">
+              <input
+                type="checkbox"
+                id="admin-allow-guest-toggle"
+                class="mt-0.5 w-4 h-4 accent-amber-500 rounded cursor-pointer"
+              />
+              <span class="text-xs text-amber-100/90 leading-snug">
+                <strong>Permitir Eleitor Convidado</strong> na Fase 2 (caso alguém não inscrito precise votar).
+              </span>
+            </label>
+
+            <button
+              onclick="saveScheduleSettings()"
+              class="w-full py-3 rounded-xl bg-gold-base text-crimson-deep font-cinzel font-extrabold text-xs tracking-wider hover:brightness-105 transition cursor-pointer"
+            >
+              SALVAR DATA E CONFIGURAÇÕES
+            </button>
+          </div>
+        </div>
+
+        <!-- ABA 2: INSCRITOS & INDICADOS -->
+        <div id="admin-tab-nominees" class="hidden flex-1 flex flex-col overflow-hidden">
+          <!-- Adicionar manualmente -->
+          <div class="p-3 bg-black/35 border-b border-gold-base/25 space-y-2">
+            <span class="block text-[10px] font-bold uppercase tracking-wider text-gold-base">+ Adicionar Inscrito / Louvor Manualmente</span>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <select
+                id="admin-add-cat"
+                class="px-2.5 py-2 rounded-lg bg-crimson-deep border border-gold-base/40 text-xs text-white focus:outline-none"
+              ></select>
+              <input
+                type="text"
+                id="admin-add-name"
+                placeholder="Nome ou Louvor..."
+                class="px-3 py-2 rounded-lg bg-crimson-deep border border-gold-base/40 text-xs text-white placeholder-amber-200/40 focus:outline-none"
+              />
+              <button
+                onclick="adminAddNominee()"
+                class="py-2 px-3 rounded-lg bg-gold-base text-crimson-deep font-bold text-xs uppercase tracking-wider hover:brightness-105 transition cursor-pointer"
+              >
+                Adicionar
+              </button>
+            </div>
+          </div>
+
+          <div class="px-3 py-2 bg-black/25 border-b border-gold-base/20 flex items-center justify-between gap-2">
+            <span class="text-xs text-amber-200/80">Total: <strong id="total-nominees-count" class="text-gold-light">0</strong> inscrições</span>
+            <div class="flex items-center gap-1.5">
+              <button
+                onclick="adminRemoveDuplicates()"
+                class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-gold-light text-[11px] font-semibold transition cursor-pointer"
+              >
+                🧹 Limpar Duplicatas
+              </button>
+              <button
+                onclick="exportNomineesCSV()"
+                class="px-2.5 py-1 rounded-lg bg-gold-base text-crimson-deep text-[11px] font-bold hover:brightness-105 transition cursor-pointer"
+              >
+                ⬇ CSV
+              </button>
+            </div>
+          </div>
+
+          <div id="admin-nominees-list" class="p-4 overflow-y-auto space-y-4 flex-1"></div>
+        </div>
+
+        <!-- ABA 3: APURAÇÃO DE VOTOS -->
+        <div id="admin-tab-votes" class="hidden flex-1 flex flex-col overflow-hidden">
+          <div class="p-3 bg-black/30 border-b border-gold-base/20 flex items-center justify-between gap-2">
+            <span class="text-xs text-amber-200/80">Cédulas computadas: <strong id="total-ballots-count" class="text-gold-light">0</strong></span>
+            <div class="flex items-center gap-1.5">
+              <button
+                onclick="copyVotesSummaryText()"
+                class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-gold-light text-[11px] font-semibold transition cursor-pointer"
+              >
+                📋 Copiar Ranking
+              </button>
+              <button
+                onclick="exportVotesCSV()"
+                class="px-2.5 py-1.5 rounded-lg bg-gold-base text-crimson-deep text-[11px] font-bold hover:brightness-105 transition cursor-pointer"
+              >
+                ⬇ CSV
+              </button>
+            </div>
+          </div>
+          <div id="admin-votes-list" class="p-4 overflow-y-auto space-y-4 flex-1"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase SDK + Lógica Sincronizada em Tempo Real -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, collection, addDoc, doc, setDoc, deleteDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // As 8 categorias oficiais do RCKT GALA 2K26
+    const categories = [
+      {
+        id: 'rocket_revelacao',
+        title: 'Rocket Revelação',
+        description: 'Alguém que chegou este ano e já marcou presença.'
+      },
+      {
+        id: 'rocket_galera',
+        title: 'Rocket da Galera',
+        description: 'Aquele perfil extrovertido que conversa e se conecta com todo mundo.'
+      },
+      {
+        id: 'dupla_ano',
+        title: 'Dupla do Ano',
+        description: 'As duas pessoas que vivem grudadas e não se separam.'
+      },
+      {
+        id: 'lider_inspiracao',
+        title: 'Líder Inspiração',
+        description: 'O líder que mais te inspirou e edificou neste ano.'
+      },
+      {
+        id: 'musica_ano',
+        title: 'Música do Ano',
+        description: 'O louvor que mais marcou a nossa caminhada neste ano.'
+      },
+      {
+        id: 'rocket_faltou',
+        title: 'Rocket que Mais Faltou',
+        description: 'O sumido oficial que não pode faltar na noite do Gala.'
+      },
+      {
+        id: 'mais_figurinha',
+        title: 'Mais Mandou Figurinha no Grupo',
+        description: 'O rei/rainha das figurinhas que mantém o grupo vivo.'
+      },
+      {
+        id: 'rocket_pescador',
+        title: 'Rocket Pescador',
+        description: 'Quem mais trouxe amigos e convidou gente nova para o Rocket.'
+      }
+    ];
+
+    const VOTER_STORAGE_KEY = 'rckt_gala_2k26_voter_name';
+
+    // Estado Global Sincronizado com Firestore (`config/eventState`)
+    let eventState = {
+      phase: 'INSCRICOES', // 'INSCRICOES' | 'VOTACAO' | 'ENCERRADO'
+      votingOpensAt: '2026-12-12T19:00',
+      autoSwitch: true,
+      allowGuestVoter: false
+    };
+
+    // Estado Local da Fase 1
+    let nominationMode = 'self'; // 'self' | 'other'
+    let selectedStage1Categories = new Set();
+
+    // Coleções em Tempo Real
+    let allNominees = []; // Firestore: nominees
+    let allVoters = [];   // Firestore: voters
+    let allVotes = [];    // Firestore: votes
+
+    // Estado Local da Fase 2 (Votação)
+    let activeVoterName = '';
+    let isGuestVoter = false;
+    let voteStep = 0;
+    let isEditingVoteFromReview = false;
+    let selectedVotes = {}; // { [catId]: displayName }
+
+    // Firebase
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let appId = 'rckt-gala-2k26';
+    let autoSwitchTriggered = false;
+
+    async function initFirebase() {
+      try {
+        if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+          const firebaseConfig = JSON.parse(__firebase_config);
+          appId = typeof __app_id !== 'undefined' ? __app_id : 'rckt-gala-2k26';
+          const app = initializeApp(firebaseConfig);
+          auth = getAuth(app);
+          db = getFirestore(app);
+
+          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            await signInWithCustomToken(auth, __initial_auth_token);
+          } else {
+            await signInAnonymously(auth);
+          }
+
+          onAuthStateChanged(auth, (user) => {
+            currentUser = user;
+            if (user) {
+              subscribeRealtimeCollections();
+            }
+          });
+        }
+      } catch (err) {
+        console.error("Erro ao inicializar Firebase:", err);
+      }
+    }
+
+    function subscribeRealtimeCollections() {
+      if (!db || !currentUser) return;
+
+      // 1. Estado Global das Fases (`config/eventState` dentro do path público do app)
+      const stateDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'config', 'eventState');
+      onSnapshot(
+        stateDocRef,
+        (snap) => {
+          if (snap.exists()) {
+            const data = snap.data();
+            eventState = {
+              phase: data.phase || 'INSCRICOES',
+              votingOpensAt: data.votingOpensAt || '2026-12-12T19:00',
+              autoSwitch: data.autoSwitch !== undefined ? Boolean(data.autoSwitch) : true,
+              allowGuestVoter: Boolean(data.allowGuestVoter)
+            };
+          }
+          applyGlobalPhaseUI();
+        },
+        (err) => console.error("Erro ao ouvir config/eventState:", err)
+      );
+
+      // 2. Inscritos / Indicados (`nominees`)
+      const nomineesRef = collection(db, 'artifacts', appId, 'public', 'data', 'nominees');
+      onSnapshot(
+        nomineesRef,
+        (snapshot) => {
+          allNominees = [];
+          snapshot.forEach((d) => {
+            allNominees.push({ docId: d.id, ...d.data() });
+          });
+          allNominees.sort((a, b) => (a.createdAt || '').localeCompare(b.createdAt || ''));
+          renderMural();
+          updateAdminCounters();
+          if (!document.getElementById('vote-ballot-flow').classList.contains('hidden')) {
+            renderVoteStep();
+          }
+          if (!document.getElementById('admin-tab-nominees').classList.contains('hidden')) {
+            renderAdminNominees();
+          }
+        },
+        (err) => console.error("Erro ao ouvir nominees:", err)
+      );
+
+      // 3. Registro de Eleitores (`voters`)
+      const votersRef = collection(db, 'artifacts', appId, 'public', 'data', 'voters');
+      onSnapshot(
+        votersRef,
+        (snapshot) => {
+          allVoters = [];
+          snapshot.forEach((d) => {
+            allVoters.push({ docId: d.id, ...d.data() });
+          });
+        },
+        (err) => console.error("Erro ao ouvir voters:", err)
+      );
+
+      // 4. Cédulas de Votos (`votes`)
+      const votesRef = collection(db, 'artifacts', appId, 'public', 'data', 'votes');
+      onSnapshot(
+        votesRef,
+        (snapshot) => {
+          allVotes = [];
+          snapshot.forEach((d) => {
+            allVotes.push({ docId: d.id, ...d.data() });
+          });
+          updateAdminCounters();
+          if (!document.getElementById('admin-tab-votes').classList.contains('hidden')) {
+            renderAdminVotes();
+          }
+        },
+        (err) => console.error("Erro ao ouvir votes:", err)
+      );
+    }
+
+    // ==================== APLICAÇÃO DA FASE GLOBAL NA INTERFACE ====================
+    function applyGlobalPhaseUI() {
+      const viewInscricoes = document.getElementById('phase-view-inscricoes');
+      const viewVotacao = document.getElementById('phase-view-votacao');
+      const viewEncerrado = document.getElementById('phase-view-encerrado');
+
+      const badgeLabel = document.getElementById('global-phase-label');
+      const badgeDot = document.getElementById('global-phase-dot');
+      const adminLiveText = document.getElementById('admin-live-phase-text');
+
+      viewInscricoes.classList.add('hidden');
+      viewVotacao.classList.add('hidden');
+      viewEncerrado.classList.add('hidden');
+
+      if (eventState.phase === 'INSCRICOES') {
+        viewInscricoes.classList.remove('hidden');
+        badgeLabel.textContent = 'FASE 1 • INSCRIÇÕES & INDICAÇÕES ABERTAS';
+        badgeDot.className = 'w-2.5 h-2.5 rounded-full bg-gold-base animate-pulse';
+        if (adminLiveText) adminLiveText.textContent = 'Fase 1: Inscrições & Indicações Abertas';
+      } else if (eventState.phase === 'VOTACAO') {
+        viewVotacao.classList.remove('hidden');
+        badgeLabel.textContent = 'FASE 2 • VOTAÇÃO OFICIAL ABERTA';
+        badgeDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse';
+        if (adminLiveText) adminLiveText.textContent = 'Fase 2: Votação Oficial Aberta';
+
+        const guestBox = document.getElementById('guest-voter-box');
+        if (eventState.allowGuestVoter) {
+          guestBox.classList.remove('hidden');
+        } else {
+          guestBox.classList.add('hidden');
+        }
+
+        if (activeVoterName && document.getElementById('voter-name-input').value === '') {
+          document.getElementById('voter-name-input').value = activeVoterName;
+        }
+      } else {
+        viewEncerrado.classList.remove('hidden');
+        badgeLabel.textContent = 'FASE 3 • VOTAÇÕES ENCERRADAS';
+        badgeDot.className = 'w-2.5 h-2.5 rounded-full bg-amber-300';
+        if (adminLiveText) adminLiveText.textContent = 'Fase 3: Votações Encerradas (Cerimônia)';
+      }
+
+      updateFormattedOpeningText();
+      updateAdminPhaseButtons();
+    }
+
+    function updateFormattedOpeningText() {
+      const msgEl = document.getElementById('voting-opens-message');
+      if (!msgEl) return;
+
+      const formatted = formatDateTimeBR(eventState.votingOpensAt);
+      msgEl.innerHTML = `As votações abrem em <strong class="underline">${formatted}</strong> assim que encerrarmos as inscrições!`;
+    }
+
+    function formatDateTimeBR(isoLocal) {
+      if (!isoLocal) return 'breve';
+      const dt = new Date(isoLocal);
+      if (isNaN(dt.getTime())) return isoLocal;
+      const day = String(dt.getDate()).padStart(2, '0');
+      const month = String(dt.getMonth() + 1).padStart(2, '0');
+      const year = dt.getFullYear();
+      const hour = String(dt.getHours()).padStart(2, '0');
+      const min = String(dt.getMinutes()).padStart(2, '0');
+      return `${day}/${month}/${year} às ${hour}:${min}`;
+    }
+
+    // Contador Regressivo em Tempo Real + Troca Automática de Fase
+    function startCountdownLoop() {
+      setInterval(async () => {
+        if (eventState.phase !== 'INSCRICOES') return;
+
+        const target = new Date(eventState.votingOpensAt).getTime();
+        if (isNaN(target)) return;
+
+        const now = Date.now();
+        const diff = target - now;
+
+        if (diff <= 0) {
+          document.getElementById('cd-days').textContent = '00';
+          document.getElementById('cd-hours').textContent = '00';
+          document.getElementById('cd-mins').textContent = '00';
+          document.getElementById('cd-secs').textContent = '00';
+
+          // Virada automática para Fase 2 se ativada pela organização
+          if (eventState.autoSwitch && !autoSwitchTriggered) {
+            autoSwitchTriggered = true;
+            await window.setGlobalPhase('VOTACAO', true);
+          }
+          return;
+        }
+
+        const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+        const mins = Math.floor((diff / (1000 * 60)) % 60);
+        const secs = Math.floor((diff / 1000) % 60);
+
+        document.getElementById('cd-days').textContent = String(days).padStart(2, '0');
+        document.getElementById('cd-hours').textContent = String(hours).padStart(2, '0');
+        document.getElementById('cd-mins').textContent = String(mins).padStart(2, '0');
+        document.getElementById('cd-secs').textContent = String(secs).padStart(2, '0');
+      }, 1000);
+    }
+
+    // ==================== FASE 1: INSCRIÇÕES & INDICAÇÕES ====================
+    window.setNominationMode = function(mode) {
+      nominationMode = mode;
+      const selfBtn = document.getElementById('mode-self-btn');
+      const otherBtn = document.getElementById('mode-other-btn');
+      const nameLabel = document.getElementById('nominee-name-label');
+      const nameInput = document.getElementById('nominee-name');
+      const nominatorBox = document.getElementById('nominator-box');
+      const whatsappBox = document.getElementById('whatsapp-box');
+
+      if (mode === 'self') {
+        selfBtn.className = 'py-2.5 px-2.5 rounded-lg text-xs font-bold transition bg-gold-base text-crimson-deep cursor-pointer shadow';
+        otherBtn.className = 'py-2.5 px-2.5 rounded-lg text-xs font-bold transition text-amber-100/75 hover:text-gold-light cursor-pointer';
+        nameLabel.innerHTML = 'Seu Nome ou Apelido no Rocket <span class="text-gold-light">*</span>';
+        nameInput.placeholder = 'Ex: Lucas Silva';
+        nominatorBox.classList.add('hidden');
+        whatsappBox.classList.remove('hidden');
+      } else {
+        otherBtn.className = 'py-2.5 px-2.5 rounded-lg text-xs font-bold transition bg-gold-base text-crimson-deep cursor-pointer shadow';
+        selfBtn.className = 'py-2.5 px-2.5 rounded-lg text-xs font-bold transition text-amber-100/75 hover:text-gold-light cursor-pointer';
+        nameLabel.innerHTML = 'Nome do Colega (ou Louvor se marcar só Música) <span class="text-gold-light">*</span>';
+        nameInput.placeholder = 'Ex: Mariana Souza';
+        nominatorBox.classList.remove('hidden');
+        whatsappBox.classList.add('hidden');
+      }
+    };
+
+    function renderStage1Categories() {
+      const grid = document.getElementById('stage1-categories-grid');
+      grid.innerHTML = '';
+
+      categories.forEach((cat) => {
+        const isSelected = selectedStage1Categories.has(cat.id);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.onclick = () => {
+          if (selectedStage1Categories.has(cat.id)) {
+            selectedStage1Categories.delete(cat.id);
+          } else {
+            selectedStage1Categories.add(cat.id);
+          }
+          renderStage1Categories();
+        };
+
+        btn.className = `mini-ticket w-full text-left p-3 rounded-xl flex items-center justify-between gap-3 cursor-pointer ${
+          isSelected ? 'mini-ticket-selected' : 'mini-ticket-unselected hover:border-gold-base/70'
+        }`;
+
+        btn.innerHTML = `
+          <div class="min-w-0 flex-1">
+            <span class="block font-playfair font-bold text-sm sm:text-base leading-tight ${isSelected ? 'text-crimson-deep' : 'text-gold-light'}">
+              ${cat.title}
+            </span>
+            <span class="block text-[11px] mt-0.5 leading-snug ${isSelected ? 'text-crimson-deep/85 font-medium' : 'text-amber-100/70'}">
+              ${cat.description}
+            </span>
+          </div>
+          <div class="shrink-0 w-6 h-6 rounded-full flex items-center justify-center border text-xs ${
+            isSelected
+              ? 'bg-crimson-deep border-crimson-deep text-gold-light font-bold'
+              : 'border-gold-base/50 text-transparent'
+          }">
+            ✓
+          </div>
+        `;
+        grid.appendChild(btn);
+      });
+
+      const count = selectedStage1Categories.size;
+      document.getElementById('stage1-selected-count').textContent =
+        count === 1 ? '1 selecionada' : `${count} selecionadas`;
+
+      // Exibe campo extra de Dupla do Ano se selecionada
+      const duplaBox = document.getElementById('stage1-dupla-box');
+      if (selectedStage1Categories.has('dupla_ano')) {
+        duplaBox.classList.remove('hidden');
+      } else {
+        duplaBox.classList.add('hidden');
+      }
+
+      // Exibe campo adaptado de Música do Ano se selecionada
+      const musicaBox = document.getElementById('stage1-musica-box');
+      if (selectedStage1Categories.has('musica_ano')) {
+        musicaBox.classList.remove('hidden');
+      } else {
+        musicaBox.classList.add('hidden');
+      }
+    }
+
+    window.submitNomination = async function() {
+      if (eventState.phase !== 'INSCRICOES') {
+        showToast('As inscrições da Fase 1 já foram encerradas!', '🔒');
+        return;
+      }
+
+      const rawName = document.getElementById('nominee-name').value.trim();
+      const nominator = document.getElementById('nominator-name').value.trim();
+      const whatsapp = document.getElementById('nominee-whatsapp').value.trim();
+      const duplaPartner = document.getElementById('stage1-dupla-partner').value.trim();
+      const musicaTitle = document.getElementById('stage1-musica-title').value.trim();
+
+      if (selectedStage1Categories.size === 0) {
+        showToast('Selecione pelo menos 1 categoria para confirmar.', '⚠️');
+        return;
+      }
+
+      const onlyMusicaSelected =
+        selectedStage1Categories.size === 1 && selectedStage1Categories.has('musica_ano');
+
+      if (!onlyMusicaSelected && !rawName) {
+        showToast(
+          nominationMode === 'self'
+            ? 'Digite seu nome ou apelido no Rocket.'
+            : 'Digite o nome da pessoa que deseja indicar.',
+          '✍️'
+        );
+        document.getElementById('nominee-name').focus();
+        return;
+      }
+
+      if (nominationMode === 'other' && !nominator) {
+        showToast('Informe seu nome para registrar a indicação.', '✍️');
+        document.getElementById('nominator-name').focus();
+        return;
+      }
+
+      if (selectedStage1Categories.has('dupla_ano') && !duplaPartner) {
+        showToast('Informe o nome do parceiro(a) para Dupla do Ano.', '🤝');
+        document.getElementById('stage1-dupla-partner').focus();
+        return;
+      }
+
+      if (selectedStage1Categories.has('musica_ano') && !musicaTitle && !rawName) {
+        showToast('Informe o Nome do Louvor / Banda para Música do Ano.', '🎵');
+        document.getElementById('stage1-musica-title').focus();
+        return;
+      }
+
+      const btn = document.getElementById('btn-submit-nomination');
+      btn.disabled = true;
+      btn.innerHTML = '<span>SALVANDO NO MURAL...</span>';
+
+      let addedCount = 0;
+      let duplicateCount = 0;
+
+      try {
+        for (const catId of selectedStage1Categories) {
+          let displayName = rawName;
+          if (catId === 'dupla_ano') {
+            displayName = `${rawName} & ${duplaPartner}`;
+          } else if (catId === 'musica_ano') {
+            displayName = musicaTitle || rawName;
+          }
+
+          const normDisplay = normalizeKey(displayName);
+          const alreadyExists = allNominees.some(
+            (n) => n.categoryId === catId && normalizeKey(n.displayName) === normDisplay
+          );
+
+          if (alreadyExists) {
+            duplicateCount++;
+            continue;
+          }
+
+          const basePerson = catId === 'musica_ano' ? (rawName || '') : rawName;
+
+          const payload = {
+            categoryId: catId,
+            displayName,
+            basePersonName: basePerson,
+            duplaPartner: catId === 'dupla_ano' ? duplaPartner : '',
+            whatsapp: nominationMode === 'self' ? whatsapp : '',
+            nominatedBy: nominationMode === 'self' ? (rawName || musicaTitle) : nominator,
+            mode: nominationMode,
+            createdAt: new Date().toISOString()
+          };
+
+          if (db && currentUser) {
+            const nomineesRef = collection(db, 'artifacts', appId, 'public', 'data', 'nominees');
+            await addDoc(nomineesRef, {
+              ...payload,
+              timestamp: serverTimestamp()
+            });
+          } else {
+            allNominees.push({ docId: 'local-' + Date.now() + '-' + catId, ...payload });
+          }
+          addedCount++;
+        }
+
+        if (nominationMode === 'self' && rawName) {
+          activeVoterName = rawName;
+          try {
+            localStorage.setItem(VOTER_STORAGE_KEY, rawName);
+          } catch (e) {}
+        }
+
+        if (addedCount > 0 && duplicateCount === 0) {
+          showToast(
+            `${addedCount === 1 ? 'Inscrição confirmada' : addedCount + ' inscrições confirmadas'} no Mural!`,
+            '🎟️'
+          );
+        } else if (addedCount > 0 && duplicateCount > 0) {
+          showToast(`${addedCount} adicionada(s)! (${duplicateCount} já estava no mural).`, '✨');
+        } else {
+          showToast('Este nome/louvor já está inscrito nas categorias escolhidas!', 'ℹ️');
+        }
+
+        selectedStage1Categories.clear();
+        document.getElementById('nominee-name').value = '';
+        document.getElementById('stage1-dupla-partner').value = '';
+        document.getElementById('stage1-musica-title').value = '';
+        renderStage1Categories();
+        renderMural();
+      } catch (err) {
+        console.error("Erro ao salvar inscrição:", err);
+        showToast('Erro ao salvar inscrição. Tente novamente.', '❌');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<span>CONFIRMAR INSCRIÇÃO / INDICAÇÃO</span><span>🎟️</span>';
+      }
+    };
+
+    function renderMural() {
+      const container = document.getElementById('mural-categories-list');
+      container.innerHTML = '';
+
+      // Conta pessoas únicas inscritas
+      const uniquePeople = new Set();
+      allNominees.forEach((n) => {
+        if (n.categoryId !== 'musica_ano' && n.basePersonName) {
+          uniquePeople.add(normalizeKey(n.basePersonName));
+        }
+        if (n.categoryId === 'dupla_ano' && n.duplaPartner) {
+          uniquePeople.add(normalizeKey(n.duplaPartner));
+        }
+      });
+
+      document.getElementById('mural-total-badge').textContent =
+        uniquePeople.size === 1 ? '1 inscrito' : `${uniquePeople.size} inscritos`;
+
+      categories.forEach((cat) => {
+        const list = allNominees.filter((n) => n.categoryId === cat.id);
+
+        const block = document.createElement('div');
+        block.className = 'bg-black/35 border border-gold-base/25 rounded-xl p-3 space-y-2';
+
+        let badgesHtml = '';
+        if (list.length === 0) {
+          badgesHtml = `<span class="text-[11px] text-amber-200/45 italic">Nenhum inscrito ainda — seja o primeiro!</span>`;
+        } else {
+          const icon = cat.id === 'musica_ano' ? '🎵' : '🎟️';
+          badgesHtml = list
+            .map(
+              (item) => `
+              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-gradient-to-r from-gold-base/20 to-gold-dark/20 border border-gold-base/45 text-gold-light text-xs font-semibold">
+                <span>${icon}</span>
+                <span>${escapeHtml(item.displayName)}</span>
+              </span>
+            `
+            )
+            .join('');
+        }
+
+        block.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <h4 class="font-playfair font-bold text-sm text-gold-base">${cat.title}</h4>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-gold-base/15 text-gold-light shrink-0">
+              ${list.length} ${list.length === 1 ? 'opção' : 'opções'}
+            </span>
+          </div>
+          <div class="flex flex-wrap gap-1.5">${badgesHtml}</div>
+        `;
+        container.appendChild(block);
+      });
+    }
+
+    // ==================== FASE 2: VOTAÇÃO OFICIAL ====================
+    function getUniqueEnrolledPeopleList() {
+      const map = new Map();
+      allNominees.forEach((n) => {
+        if (n.categoryId !== 'musica_ano' && n.basePersonName) {
+          const key = normalizeKey(n.basePersonName);
+          if (!map.has(key)) map.set(key, n.basePersonName.trim());
+        }
+        if (n.categoryId === 'dupla_ano' && n.duplaPartner) {
+          const keyP = normalizeKey(n.duplaPartner);
+          if (!map.has(keyP)) map.set(keyP, n.duplaPartner.trim());
+        }
+      });
+      return Array.from(map.values()).sort((a, b) => a.localeCompare(b, 'pt-BR'));
+    }
+
+    window.filterEnrolledSuggestions = function(query) {
+      const box = document.getElementById('voter-autocomplete-list');
+      const normQ = normalizeKey(query);
+      if (!normQ) {
+        box.classList.add('hidden');
+        return;
+      }
+
+      const enrolled = getUniqueEnrolledPeopleList();
+      const matches = enrolled.filter((name) => normalizeKey(name).includes(normQ));
+
+      if (matches.length === 0) {
+        box.classList.add('hidden');
+        return;
+      }
+
+      box.innerHTML = matches
+        .slice(0, 6)
+        .map(
+          (name) => `
+          <button
+            type="button"
+            onclick="selectAutocompleteVoter('${escapeHtml(name).replace(/'/g, "\\'")}')"
+            class="w-full text-left px-3.5 py-2.5 text-xs sm:text-sm text-gold-light hover:bg-gold-base hover:text-crimson-deep font-semibold transition flex items-center justify-between cursor-pointer"
+          >
+            <span>🎟️ ${escapeHtml(name)}</span>
+            <span class="text-[10px] uppercase opacity-75">Inscrito</span>
+          </button>
+        `
+        )
+        .join('');
+      box.classList.remove('hidden');
+    };
+
+    window.selectAutocompleteVoter = function(name) {
+      document.getElementById('voter-name-input').value = name;
+      document.getElementById('voter-autocomplete-list').classList.add('hidden');
+    };
+
+    window.unlockVotingBallot = function() {
+      if (eventState.phase !== 'VOTACAO') {
+        showToast('A votação oficial não está aberta no momento.', '🔒');
+        return;
+      }
+
+      const inputName = document.getElementById('voter-name-input').value.trim();
+      if (!inputName) {
+        showToast('Digite ou selecione seu nome inscrito na Fase 1.', '✍️');
+        document.getElementById('voter-name-input').focus();
+        return;
+      }
+
+      const normInput = normalizeKey(inputName);
+      const enrolledPeople = getUniqueEnrolledPeopleList();
+      const matchedName = enrolledPeople.find((p) => normalizeKey(p) === normInput);
+
+      if (!matchedName) {
+        showToast('Nome não encontrado na lista de inscritos da Fase 1! Apenas quem se inscreveu pode votar.', '🎟️');
+        return;
+      }
+
+      // Verifica se já votou (`voters` ou `votes`)
+      const alreadyVoted =
+        allVoters.some((v) => normalizeKey(v.voterName || '') === normInput) ||
+        allVotes.some((v) => normalizeKey(v.voterName || '') === normInput);
+
+      if (alreadyVoted) {
+        showToast('Este participante já registrou seu voto oficial no RCKT GALA 2K26!', '🔒');
+        return;
+      }
+
+      activeVoterName = matchedName;
+      isGuestVoter = false;
+      try {
+        localStorage.setItem(VOTER_STORAGE_KEY, activeVoterName);
+      } catch (e) {}
+
+      startBallotFlow();
+    };
+
+    window.unlockGuestVoter = function() {
+      const inputName = document.getElementById('voter-name-input').value.trim();
+      if (!inputName) {
+        showToast('Digite seu nome completo para entrar como convidado.', '✍️');
+        document.getElementById('voter-name-input').focus();
+        return;
+      }
+
+      const normInput = normalizeKey(inputName);
+      const alreadyVoted =
+        allVoters.some((v) => normalizeKey(v.voterName || '') === normInput) ||
+        allVotes.some((v) => normalizeKey(v.voterName || '') === normInput);
+
+      if (alreadyVoted) {
+        showToast('Este nome já registrou um voto!', '🔒');
+        return;
+      }
+
+      activeVoterName = inputName;
+      isGuestVoter = true;
+      startBallotFlow();
+    };
+
+    function startBallotFlow() {
+      document.getElementById('voter-autocomplete-list').classList.add('hidden');
+      document.getElementById('active-voter-label').textContent = isGuestVoter
+        ? `${activeVoterName} (Convidado)`
+        : activeVoterName;
+      document.getElementById('vote-voter-gate').classList.add('hidden');
+      document.getElementById('vote-ballot-flow').classList.remove('hidden');
+
+      voteStep = 0;
+      isEditingVoteFromReview = false;
+      renderVoteStep();
+    }
+
+    window.changeVoter = function() {
+      document.getElementById('vote-ballot-flow').classList.add('hidden');
+      document.getElementById('vote-review-flow').classList.add('hidden');
+      document.getElementById('vote-voter-gate').classList.remove('hidden');
+    };
+
+    function renderVoteStep() {
+      const cat = categories[voteStep];
+      const total = categories.length;
+
+      document.getElementById('vote-step-counter').textContent = `${voteStep + 1} de ${total}`;
+      document.getElementById('vote-progress-bar').style.width = `${((voteStep + 1) / total) * 100}%`;
+
+      const ticket = document.getElementById('vote-ticket-card');
+      ticket.classList.remove('fade-slide-enter');
+      void ticket.offsetWidth;
+      ticket.classList.add('fade-slide-enter');
+
+      document.getElementById('vote-cat-title').textContent = cat.title;
+      document.getElementById('vote-cat-desc').textContent = cat.description;
+
+      // Lista todos os inscritos/indicados da Fase 1 nesta categoria
+      const options = allNominees.filter((n) => n.categoryId === cat.id);
+      document.getElementById('vote-options-count').textContent =
+        options.length === 1 ? '1 inscrito' : `${options.length} inscritos`;
+
+      const optionsContainer = document.getElementById('vote-options-container');
+      optionsContainer.innerHTML = '';
+
+      if (options.length === 0) {
+        optionsContainer.innerHTML = `
+          <div class="bg-black/40 border border-gold-base/30 rounded-xl p-4 text-center space-y-2.5">
+            <p class="text-xs text-amber-100/80">
+              Não houve inscritos na Fase 1 para a categoria <strong>${cat.title}</strong>.
+            </p>
+            <button
+              type="button"
+              onclick="skipVoteStep()"
+              class="px-4 py-2 rounded-lg bg-gold-base text-crimson-deep font-bold text-xs uppercase tracking-wider hover:brightness-105 transition cursor-pointer"
+            >
+              Avançar para próxima categoria »
+            </button>
+          </div>
+        `;
+      } else {
+        const currentChosen = selectedVotes[cat.id] || '';
+
+        options.forEach((opt) => {
+          const isChosen = normalizeKey(currentChosen) === normalizeKey(opt.displayName);
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.onclick = () => selectVoteOption(cat.id, opt.displayName);
+
+          card.className = `mini-ticket w-full text-left p-3.5 rounded-xl flex items-center justify-between gap-3 cursor-pointer ${
+            isChosen ? 'mini-ticket-selected' : 'mini-ticket-unselected hover:border-gold-base/75'
+          }`;
+
+          card.innerHTML = `
+            <div class="min-w-0 flex-1 flex items-center gap-3">
+              <div class="shrink-0 w-6 h-6 rounded-full border-2 flex items-center justify-center ${
+                isChosen
+                  ? 'border-crimson-deep bg-crimson-deep text-gold-light'
+                  : 'border-gold-base/60 text-transparent'
+              }">
+                <span class="text-xs font-bold">●</span>
+              </div>
+              <div class="min-w-0">
+                <span class="block font-playfair font-bold text-base sm:text-lg leading-tight truncate ${
+                  isChosen ? 'text-crimson-deep' : 'text-white'
+                }">
+                  ${escapeHtml(opt.displayName)}
+                </span>
+              </div>
+            </div>
+            <span class="shrink-0 text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded ${
+              isChosen
+                ? 'bg-crimson-deep text-gold-light'
+                : 'bg-gold-base/15 text-gold-base'
+            }">
+              ${isChosen ? 'Escolhido' : 'Votar'}
+            </span>
+          `;
+
+          optionsContainer.appendChild(card);
+        });
+      }
+
+      const nextLabel = document.getElementById('btn-vote-next-label');
+      if (isEditingVoteFromReview) {
+        nextLabel.textContent = 'SALVAR E VOLTAR AO RESUMO';
+      } else if (voteStep === total - 1) {
+        nextLabel.textContent = 'REVISAR MEUS VOTOS';
+      } else {
+        nextLabel.textContent = 'PRÓXIMA CATEGORIA';
+      }
+    }
+
+    function selectVoteOption(categoryId, displayName) {
+      selectedVotes[categoryId] = displayName;
+      renderVoteStep();
+    }
+
+    window.nextVoteStep = function() {
+      if (isEditingVoteFromReview) {
+        isEditingVoteFromReview = false;
+        openVoteReview();
+        return;
+      }
+
+      if (voteStep < categories.length - 1) {
+        voteStep++;
+        renderVoteStep();
+      } else {
+        openVoteReview();
+      }
+    };
+
+    window.prevVoteStep = function() {
+      if (isEditingVoteFromReview) {
+        isEditingVoteFromReview = false;
+        openVoteReview();
+        return;
+      }
+
+      if (voteStep > 0) {
+        voteStep--;
+        renderVoteStep();
+      } else {
+        changeVoter();
+      }
+    };
+
+    window.skipVoteStep = function() {
+      selectedVotes[categories[voteStep].id] = '';
+      if (isEditingVoteFromReview) {
+        isEditingVoteFromReview = false;
+        openVoteReview();
+        return;
+      }
+
+      if (voteStep < categories.length - 1) {
+        voteStep++;
+        renderVoteStep();
+      } else {
+        openVoteReview();
+      }
+    };
+
+    window.openVoteReview = function() {
+      document.getElementById('vote-ballot-flow').classList.add('hidden');
+      document.getElementById('vote-review-flow').classList.remove('hidden');
+
+      const list = document.getElementById('vote-review-list');
+      list.innerHTML = '';
+
+      categories.forEach((cat, idx) => {
+        const chosen = selectedVotes[cat.id];
+        const hasVote = chosen && chosen.trim().length > 0;
+
+        const row = document.createElement('button');
+        row.type = 'button';
+        row.onclick = () => window.editVoteCategory(idx);
+        row.className = 'w-full text-left p-3.5 rounded-xl bg-crimson-deep/90 border border-gold-base/35 hover:border-gold-base transition flex items-center justify-between gap-3 group cursor-pointer';
+
+        row.innerHTML = `
+          <div class="min-w-0 flex-1">
+            <span class="block text-[10px] font-bold uppercase tracking-wider text-gold-base/85">${idx + 1}. ${cat.title}</span>
+            <span class="block text-sm sm:text-base font-semibold truncate mt-0.5 ${hasVote ? 'text-white' : 'text-amber-200/40 italic'}">
+              ${hasVote ? escapeHtml(chosen) : 'Em branco (toque para escolher)'}
+            </span>
+          </div>
+          <span class="text-xs font-bold text-gold-base bg-gold-base/10 px-2.5 py-1 rounded-lg group-hover:bg-gold-base group-hover:text-crimson-deep transition shrink-0">
+            Alterar
+          </span>
+        `;
+        list.appendChild(row);
+      });
+    };
+
+    window.editVoteCategory = function(idx) {
+      voteStep = idx;
+      isEditingVoteFromReview = true;
+      document.getElementById('vote-review-flow').classList.add('hidden');
+      document.getElementById('vote-ballot-flow').classList.remove('hidden');
+      renderVoteStep();
+    };
+
+    window.submitFinalBallot = async function() {
+      if (eventState.phase !== 'VOTACAO') {
+        showToast('As votações foram encerradas pela organização!', '🔒');
+        return;
+      }
+
+      if (!activeVoterName) {
+        showToast('Identifique seu nome antes de enviar.', '⚠️');
+        return;
+      }
+
+      const normVoter = normalizeKey(activeVoterName);
+      if (
+        allVoters.some((v) => normalizeKey(v.voterName || '') === normVoter) ||
+        allVotes.some((v) => normalizeKey(v.voterName || '') === normVoter)
+      ) {
+        showToast('Este participante já registrou seu voto!', '🔒');
+        return;
+      }
+
+      const filledCount = categories.filter((c) => (selectedVotes[c.id] || '').trim().length > 0).length;
+      if (filledCount === 0) {
+        showToast('Selecione seu voto em pelo menos 1 categoria antes de confirmar!', '⚠️');
+        return;
+      }
+
+      const btn = document.getElementById('btn-final-submit-votes');
+      btn.disabled = true;
+      btn.innerHTML = '<span>REGISTRANDO VOTOS...</span>';
+
+      const votePayload = {
+        voterName: activeVoterName,
+        isGuest: isGuestVoter,
+        votes: { ...selectedVotes },
+        filledCount,
+        createdAt: new Date().toISOString()
+      };
+
+      try {
+        if (db && currentUser) {
+          // Grava o eleitor em `voters` para impedir duplicidade
+          const votersRef = collection(db, 'artifacts', appId, 'public', 'data', 'voters');
+          await addDoc(votersRef, {
+            voterName: activeVoterName,
+            normalizedName: normVoter,
+            isGuest: isGuestVoter,
+            votedAt: new Date().toISOString(),
+            timestamp: serverTimestamp()
+          });
+
+          // Grava a cédula em `votes`
+          const votesRef = collection(db, 'artifacts', appId, 'public', 'data', 'votes');
+          await addDoc(votesRef, {
+            ...votePayload,
+            timestamp: serverTimestamp()
+          });
+        } else {
+          allVoters.push({ voterName: activeVoterName });
+          allVotes.push({ docId: 'local-' + Date.now(), ...votePayload });
+        }
+
+        const ticketId = 'RCKT-' + Math.floor(1000 + Math.random() * 9000);
+        const timeStr = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+        document.getElementById('receipt-voter-name').textContent = activeVoterName;
+        document.getElementById('receipt-voted-count').textContent = `${filledCount}/${categories.length}`;
+        document.getElementById('receipt-ticket-id').textContent = `ID: #${ticketId}`;
+        document.getElementById('receipt-timestamp').textContent = `12/12 • ${timeStr}`;
+
+        document.getElementById('vote-review-flow').classList.add('hidden');
+        document.getElementById('vote-receipt-flow').classList.remove('hidden');
+
+        if (typeof confetti === 'function') {
+          confetti({
+            particleCount: 85,
+            spread: 70,
+            origin: { y: 0.6 },
+            colors: ['#f4b95a', '#FCE0A6', '#e59d38', '#FFFFFF']
+          });
+        }
+      } catch (err) {
+        console.error("Erro ao registrar votos:", err);
+        showToast('Erro ao registrar seu voto. Tente novamente.', '❌');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<span>CONFIRMAR E ENVIAR VOTOS</span><span>✨</span>';
+      }
+    };
+
+    window.copyVoteReceipt = function() {
+      const id = document.getElementById('receipt-ticket-id').textContent;
+      const count = document.getElementById('receipt-voted-count').textContent;
+      const text = [
+        `🎟️ COMPROVANTE OFICIAL DE VOTO — RCKT GALA 2K26`,
+        `Eleitor: ${activeVoterName}`,
+        `Categorias votadas: ${count}`,
+        `${id}`,
+        `“Obrigado, a gente viu você servir.”`
+      ].join('\n');
+      copyToClipboard(text, 'Comprovante copiado!');
+    };
+
+    window.resetForNextVoter = function() {
+      activeVoterName = '';
+      isGuestVoter = false;
+      selectedVotes = {};
+      voteStep = 0;
+      document.getElementById('voter-name-input').value = '';
+      document.getElementById('vote-receipt-flow').classList.add('hidden');
+      document.getElementById('vote-voter-gate').classList.remove('hidden');
+    };
+
+    // ==================== PAINEL DA ORGANIZAÇÃO ====================
+    window.openAdminModal = function() {
+      document.getElementById('admin-modal').classList.remove('hidden');
+      document.getElementById('admin-pin-input').value = '';
+      setTimeout(() => document.getElementById('admin-pin-input').focus(), 100);
+    };
+
+    window.closeAdminModal = function() {
+      document.getElementById('admin-modal').classList.add('hidden');
+    };
+
+    window.verifyAdminPin = async function() {
+      const pin = document.getElementById('admin-pin-input').value.trim();
+      if (!pin) {
+        showToast('Informe o código de acesso.', '🔒');
+        return;
+      }
+
+      const encoder = new TextEncoder();
+      const data = encoder.encode('rckt_gala_' + pin);
+      const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+      const hashHex = Array.from(new Uint8Array(hashBuffer))
+        .map((b) => b.toString(16).padStart(2, '0'))
+        .join('');
+
+      // Hash SHA-256 do código de acesso da organização
+      const expectedHash = 'b4c4c39744d63906e8970f62d50f22382829b41d46e88557f3be49272b8df73f';
+
+      if (hashHex === expectedHash) {
+        document.getElementById('admin-pin-view').classList.add('hidden');
+        document.getElementById('admin-dashboard-view').classList.remove('hidden');
+        populateAdminCategorySelect();
+        syncAdminScheduleInputs();
+        updateAdminCounters();
+        updateAdminPhaseButtons();
+        switchAdminTab('phases');
+      } else {
+        document.getElementById('admin-pin-input').value = '';
+        showToast('Código de acesso inválido.', '🔒');
+      }
+    };
+
+    function populateAdminCategorySelect() {
+      const sel = document.getElementById('admin-add-cat');
+      sel.innerHTML = '';
+      categories.forEach((c) => {
+        const opt = document.createElement('option');
+        opt.value = c.id;
+        opt.textContent = c.title;
+        sel.appendChild(opt);
+      });
+    }
+
+    function syncAdminScheduleInputs() {
+      document.getElementById('admin-voting-datetime').value = eventState.votingOpensAt || '2026-12-12T19:00';
+      document.getElementById('admin-auto-switch-toggle').checked = Boolean(eventState.autoSwitch);
+      document.getElementById('admin-allow-guest-toggle').checked = Boolean(eventState.allowGuestVoter);
+    }
+
+    window.switchAdminTab = function(tab) {
+      const tabs = ['phases', 'nominees', 'votes'];
+      tabs.forEach((t) => {
+        const btn = document.getElementById(`tab-btn-${t}`);
+        const panel = document.getElementById(`admin-tab-${t}`);
+        if (t === tab) {
+          btn.className = 'py-3 px-2 text-[11px] sm:text-xs font-cinzel font-bold tracking-wider border-b-2 border-gold-base text-gold-light bg-gold-base/10 transition cursor-pointer';
+          panel.classList.remove('hidden');
+        } else {
+          btn.className = 'py-3 px-2 text-[11px] sm:text-xs font-cinzel font-bold tracking-wider border-b-2 border-transparent text-amber-200/65 hover:text-gold-light transition cursor-pointer';
+          panel.classList.add('hidden');
+        }
+      });
+
+      if (tab === 'phases') {
+        syncAdminScheduleInputs();
+        updateAdminPhaseButtons();
+      }
+      if (tab === 'nominees') renderAdminNominees();
+      if (tab === 'votes') renderAdminVotes();
+    };
+
+    window.setGlobalPhase = async function(newPhase, isAutomatic = false) {
+      eventState.phase = newPhase;
+      applyGlobalPhaseUI();
+
+      try {
+        if (db && currentUser) {
+          const stateDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'config', 'eventState');
+          await setDoc(
+            stateDocRef,
+            {
+              phase: newPhase,
+              votingOpensAt: eventState.votingOpensAt,
+              autoSwitch: eventState.autoSwitch,
+              allowGuestVoter: eventState.allowGuestVoter,
+              updatedAt: new Date().toISOString()
+            },
+            { merge: true }
+          );
+        }
+        if (!isAutomatic) {
+          const names = {
+            INSCRICOES: 'Fase 1: Inscrições & Indicações Abertas',
+            VOTACAO: 'Fase 2: Votação Oficial Aberta',
+            ENCERRADO: 'Fase 3: Votações Encerradas'
+          };
+          showToast(`Site alterado para: ${names[newPhase]}`, '⚙️');
+        } else {
+          showToast('Horário atingido! Votações abertas automaticamente.', '🎉');
+        }
+      } catch (err) {
+        console.error("Erro ao atualizar fase global:", err);
+        showToast('Erro ao salvar fase no banco de dados.', '❌');
+      }
+    };
+
+    window.saveScheduleSettings = async function() {
+      const dtVal = document.getElementById('admin-voting-datetime').value;
+      const autoVal = document.getElementById('admin-auto-switch-toggle').checked;
+      const guestVal = document.getElementById('admin-allow-guest-toggle').checked;
+
+      if (!dtVal) {
+        showToast('Selecione uma data e hora válidas.', '⏰');
+        return;
+      }
+
+      eventState.votingOpensAt = dtVal;
+      eventState.autoSwitch = autoVal;
+      eventState.allowGuestVoter = guestVal;
+      autoSwitchTriggered = false;
+
+      applyGlobalPhaseUI();
+
+      try {
+        if (db && currentUser) {
+          const stateDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'config', 'eventState');
+          await setDoc(
+            stateDocRef,
+            {
+              phase: eventState.phase,
+              votingOpensAt: dtVal,
+              autoSwitch: autoVal,
+              allowGuestVoter: guestVal,
+              updatedAt: new Date().toISOString()
+            },
+            { merge: true }
+          );
+        }
+        showToast('Data de abertura e configurações salvas para todos!', '⏰');
+      } catch (err) {
+        console.error("Erro ao salvar agendamento:", err);
+        showToast('Erro ao salvar configurações.', '❌');
+      }
+    };
+
+    function updateAdminPhaseButtons() {
+      const phases = ['INSCRICOES', 'VOTACAO', 'ENCERRADO'];
+      phases.forEach((p) => {
+        const el = document.getElementById(`phase-btn-${p}`);
+        if (!el) return;
+        const active = eventState.phase === p;
+        el.className = active
+          ? 'w-full text-left p-3.5 rounded-xl border-2 border-gold-base bg-gold-base/15 transition flex items-center justify-between gap-3 cursor-pointer shadow-lg'
+          : 'w-full text-left p-3.5 rounded-xl border border-gold-base/25 bg-black/30 hover:border-gold-base/55 transition flex items-center justify-between gap-3 cursor-pointer';
+        const dot = el.querySelector('.phase-indicator');
+        if (dot) dot.textContent = active ? '●' : '○';
+      });
+    }
+
+    function updateAdminCounters() {
+      document.getElementById('tab-votes-count').textContent = allVotes.length;
+      document.getElementById('total-ballots-count').textContent = allVotes.length;
+      document.getElementById('tab-nominees-count').textContent = allNominees.length;
+      document.getElementById('total-nominees-count').textContent = allNominees.length;
+    }
+
+    function getAggregatedVotes() {
+      const results = {};
+      categories.forEach((cat) => {
+        const counts = {};
+        allVotes.forEach((ballot) => {
+          const raw = ballot.votes?.[cat.id];
+          if (raw && raw.trim()) {
+            const key = normalizeKey(raw);
+            if (!counts[key]) {
+              counts[key] = { display: raw.trim(), count: 0 };
+            }
+            counts[key].count += 1;
+          }
+        });
+        results[cat.id] = Object.values(counts).sort((a, b) => b.count - a.count);
+      });
+      return results;
+    }
+
+    function renderAdminVotes() {
+      updateAdminCounters();
+      const container = document.getElementById('admin-votes-list');
+      container.innerHTML = '';
+
+      const aggregated = getAggregatedVotes();
+
+      categories.forEach((cat) => {
+        const ranking = aggregated[cat.id] || [];
+        const totalCatVotes = ranking.reduce((acc, i) => acc + i.count, 0);
+
+        const card = document.createElement('div');
+        card.className = 'bg-black/40 border border-gold-base/25 rounded-xl p-3.5 space-y-2.5';
+
+        let listHtml = '';
+        if (ranking.length === 0) {
+          listHtml = `<p class="text-xs text-amber-200/40 italic">Nenhum voto computado ainda.</p>`;
+        } else {
+          listHtml = ranking
+            .map((item, idx) => {
+              const isFirst = idx === 0;
+              const pct = totalCatVotes > 0 ? Math.round((item.count / totalCatVotes) * 100) : 0;
+              return `
+                <div class="space-y-1 p-2.5 rounded-lg ${isFirst ? 'bg-gold-base/15 border border-gold-base/50' : 'bg-white/5'}">
+                  <div class="flex items-center justify-between text-xs">
+                    <span class="truncate pr-2 ${isFirst ? 'text-gold-light font-bold' : 'text-amber-50/90'}">
+                      ${isFirst ? '🏆 ' : ''}${idx + 1}º • ${escapeHtml(item.display)}
+                    </span>
+                    <span class="shrink-0 font-mono text-[11px] text-gold-base font-bold">
+                      ${item.count} (${pct}%)
+                    </span>
+                  </div>
+                  <div class="w-full h-1.5 bg-black/50 rounded-full overflow-hidden">
+                    <div class="h-full ${isFirst ? 'bg-gold-light' : 'bg-gold-base/60'} rounded-full" style="width: ${pct}%"></div>
+                  </div>
+                </div>
+              `;
+            })
+            .join('');
+        }
+
+        card.innerHTML = `
+          <div class="flex items-center justify-between">
+            <h5 class="font-playfair font-bold text-sm text-gold-base">${cat.title}</h5>
+            <span class="text-[10px] text-amber-200/65">${totalCatVotes} votos</span>
+          </div>
+          <div class="space-y-1.5">${listHtml}</div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function renderAdminNominees() {
+      updateAdminCounters();
+      const container = document.getElementById('admin-nominees-list');
+      container.innerHTML = '';
+
+      categories.forEach((cat) => {
+        const list = allNominees.filter((n) => n.categoryId === cat.id);
+
+        const card = document.createElement('div');
+        card.className = 'bg-black/40 border border-gold-base/25 rounded-xl p-3.5 space-y-2';
+
+        let itemsHtml = '';
+        if (list.length === 0) {
+          itemsHtml = `<p class="text-xs text-amber-200/40 italic">Nenhum inscrito nesta categoria.</p>`;
+        } else {
+          itemsHtml = list
+            .map(
+              (item) => `
+              <div class="flex items-center justify-between gap-2 text-xs py-1.5 px-2.5 rounded-lg bg-white/5 text-amber-50">
+                <div class="min-w-0">
+                  <span class="font-semibold block truncate">${cat.id === 'musica_ano' ? '🎵' : '🎟️'} ${escapeHtml(item.displayName)}</span>
+                  <span class="text-[10px] text-amber-200/55">
+                    ${item.mode === 'other' ? 'Indicado por: ' + escapeHtml(item.nominatedBy || '-') : item.mode === 'admin' ? 'Adicionado pela organização' : 'Auto-inscrição'}
+                    ${item.whatsapp ? ' • ' + escapeHtml(item.whatsapp) : ''}
+                  </span>
+                </div>
+                <button
+                  onclick="adminRemoveNominee('${item.docId}')"
+                  class="shrink-0 px-2 py-1 rounded bg-red-900/65 hover:bg-red-700 text-red-200 text-[10px] font-bold transition cursor-pointer"
+                >
+                  Remover
+                </button>
+              </div>
+            `
+            )
+            .join('');
+        }
+
+        card.innerHTML = `
+          <div class="flex items-center justify-between">
+            <h5 class="font-playfair font-bold text-sm text-gold-base">${cat.title}</h5>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-gold-base/15 text-gold-light">${list.length}</span>
+          </div>
+          <div class="space-y-1.5">${itemsHtml}</div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    window.adminAddNominee = async function() {
+      const catId = document.getElementById('admin-add-cat').value;
+      const name = document.getElementById('admin-add-name').value.trim();
+      if (!name) {
+        showToast('Digite o nome ou louvor.', '✍️');
+        return;
+      }
+
+      const norm = normalizeKey(name);
+      if (allNominees.some((n) => n.categoryId === catId && normalizeKey(n.displayName) === norm)) {
+        showToast('Este item já está nesta categoria.', '⚠️');
+        return;
+      }
+
+      const payload = {
+        categoryId: catId,
+        displayName: name,
+        basePersonName: catId === 'musica_ano' ? '' : name,
+        duplaPartner: '',
+        whatsapp: '',
+        nominatedBy: 'Organização',
+        mode: 'admin',
+        createdAt: new Date().toISOString()
+      };
+
+      try {
+        if (db && currentUser) {
+          const nomineesRef = collection(db, 'artifacts', appId, 'public', 'data', 'nominees');
+          await addDoc(nomineesRef, {
+            ...payload,
+            timestamp: serverTimestamp()
+          });
+        } else {
+          allNominees.push({ docId: 'local-' + Date.now(), ...payload });
+          renderAdminNominees();
+          renderMural();
+        }
+        document.getElementById('admin-add-name').value = '';
+        showToast('Adicionado com sucesso!', '✅');
+      } catch (err) {
+        console.error("Erro ao adicionar:", err);
+        showToast('Erro ao adicionar.', '❌');
+      }
+    };
+
+    window.adminRemoveNominee = async function(docId) {
+      try {
+        if (db && currentUser && !docId.startsWith('local-')) {
+          await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'nominees', docId));
+        } else {
+          allNominees = allNominees.filter((n) => n.docId !== docId);
+          renderAdminNominees();
+          renderMural();
+        }
+        showToast('Inscrição removida.', '🗑️');
+      } catch (err) {
+        console.error("Erro ao remover:", err);
+        showToast('Erro ao remover.', '❌');
+      }
+    };
+
+    window.adminRemoveDuplicates = async function() {
+      const seen = new Set();
+      const duplicates = [];
+
+      allNominees.forEach((n) => {
+        const key = `${n.categoryId}::${normalizeKey(n.displayName)}`;
+        if (seen.has(key)) {
+          duplicates.push(n.docId);
+        } else {
+          seen.add(key);
+        }
+      });
+
+      if (duplicates.length === 0) {
+        showToast('Nenhuma duplicata encontrada!', '✨');
+        return;
+      }
+
+      for (const docId of duplicates) {
+        await window.adminRemoveNominee(docId);
+      }
+      showToast(`${duplicates.length} duplicata(s) removida(s)!`, '🧹');
+    };
+
+    window.copyVotesSummaryText = function() {
+      const aggregated = getAggregatedVotes();
+      const lines = [`🏆 APURAÇÃO OFICIAL — RCKT GALA 2K26 (${allVotes.length} cédulas)\n`];
+
+      categories.forEach((cat) => {
+        const ranking = aggregated[cat.id] || [];
+        lines.push(`*${cat.title}*`);
+        if (ranking.length === 0) {
+          lines.push(`  - Sem votos`);
+        } else {
+          ranking.forEach((r, idx) => {
+            lines.push(`  ${idx + 1}º ${r.display} (${r.count})`);
+          });
+        }
+        lines.push('');
+      });
+
+      copyToClipboard(lines.join('\n'), 'Ranking copiado!');
+    };
+
+    window.exportVotesCSV = function() {
+      const headers = ['Data/Hora', 'Eleitor', 'Tipo', ...categories.map((c) => c.title)];
+      const rows = [headers.join(';')];
+
+      allVotes.forEach((b) => {
+        const row = [
+          `"${b.createdAt || ''}"`,
+          `"${(b.voterName || '').replace(/"/g, '""')}"`,
+          `"${b.isGuest ? 'Convidado' : 'Inscrito'}"`,
+          ...categories.map((c) => `"${(b.votes?.[c.id] || '').replace(/"/g, '""')}"`)
+        ];
+        rows.push(row.join(';'));
+      });
+
+      downloadCSV(rows.join('\n'), 'apuracao_rckt_gala_2k26.csv');
+    };
+
+    window.exportNomineesCSV = function() {
+      const headers = ['Categoria', 'Nome Exibido', 'Pessoa Base', 'Parceiro Dupla', 'WhatsApp', 'Indicado Por', 'Modo'];
+      const rows = [headers.join(';')];
+
+      allNominees.forEach((n) => {
+        const catTitle = categories.find((c) => c.id === n.categoryId)?.title || n.categoryId;
+        const row = [
+          `"${catTitle.replace(/"/g, '""')}"`,
+          `"${(n.displayName || '').replace(/"/g, '""')}"`,
+          `"${(n.basePersonName || '').replace(/"/g, '""')}"`,
+          `"${(n.duplaPartner || '').replace(/"/g, '""')}"`,
+          `"${(n.whatsapp || '').replace(/"/g, '""')}"`,
+          `"${(n.nominatedBy || '').replace(/"/g, '""')}"`,
+          `"${n.mode || ''}"`
+        ];
+        rows.push(row.join(';'));
+      });
+
+      downloadCSV(rows.join('\n'), 'inscritos_rckt_gala_2k26.csv');
+    };
+
+    function downloadCSV(content, filename) {
+      const csvContent = 'data:text/csv;charset=utf-8,\uFEFF' + encodeURIComponent(content);
+      const link = document.createElement('a');
+      link.setAttribute('href', csvContent);
+      link.setAttribute('download', filename);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      showToast('Arquivo CSV exportado!', '📊');
+    }
+
+    // ==================== UTILITÁRIOS ====================
+    let toastTimeout;
+    window.showToast = function(message, icon = '✨') {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-message').textContent = message;
+      document.getElementById('toast-icon').textContent = icon;
+      toast.classList.remove('hidden');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 3400);
+    };
+
+    function copyToClipboard(text, successMsg) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg, '📋');
+      } catch (e) {
+        showToast('Não foi possível copiar.', '⚠️');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function normalizeKey(str) {
+      return String(str || '')
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // Atalhos de teclado
+    document.getElementById('voter-name-input').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        window.unlockVotingBallot();
+      }
+    });
+
+    document.getElementById('admin-pin-input').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        window.verifyAdminPin();
+      }
+    });
+
+    // Inicialização
+    try {
+      const savedVoter = localStorage.getItem(VOTER_STORAGE_KEY);
+      if (savedVoter) {
+        activeVoterName = savedVoter;
+        document.getElementById('nominee-name').value = savedVoter;
+      }
+    } catch (e) {}
+
+    renderStage1Categories();
+    renderMural();
+    applyGlobalPhaseUI();
+    startCountdownLoop();
+    initFirebase();
+
+    // Abre automaticamente o modal de autenticação caso ?admin=1 esteja na URL
+    if (new URLSearchParams(window.location.search).get('admin') === '1') {
+      window.openAdminModal();
+    }
+  </script>
+</body>
+</html>
