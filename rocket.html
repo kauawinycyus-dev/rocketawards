@@ -1020,6 +1020,22 @@
 
     const VOTER_STORAGE_KEY = 'rckt_gala_2k26_voter_name';
 
+    // Persistência local (fallback sem Firebase): inscrições, eleitores, votos
+    // e fase do evento ficam salvos neste aparelho e sobrevivem ao F5.
+    // Com o Firebase configurado, o Firestore é a fonte oficial para todos.
+    const LOCAL_DATA_KEYS = {
+      nominees: 'rckt_gala_2k26_nominees',
+      voters: 'rckt_gala_2k26_voters',
+      votes: 'rckt_gala_2k26_votes',
+      eventState: 'rckt_gala_2k26_event_state'
+    };
+
+    // Configuração do projeto Firebase (console.firebase.google.com >
+    // Configurações do projeto > Seus aplicativos > Web). Preencher para
+    // sincronizar inscrições e votos entre todos os aparelhos, ex.:
+    // const FIREBASE_CONFIG = { apiKey: '...', authDomain: '...', projectId: '...', storageBucket: '...', messagingSenderId: '...', appId: '...' };
+    const FIREBASE_CONFIG = null;
+
     // Estado Global Sincronizado com Firestore (`config/eventState`)
     let eventState = {
       phase: 'INSCRICOES', // 'INSCRICOES' | 'VOTACAO' | 'ENCERRADO'
@@ -1051,10 +1067,38 @@
     let appId = 'rckt-gala-2k26';
     let autoSwitchTriggered = false;
 
+    function saveLocalData() {
+      if (db && currentUser) return; // Firestore é a fonte oficial
+      try {
+        localStorage.setItem(LOCAL_DATA_KEYS.nominees, JSON.stringify(allNominees));
+        localStorage.setItem(LOCAL_DATA_KEYS.voters, JSON.stringify(allVoters));
+        localStorage.setItem(LOCAL_DATA_KEYS.votes, JSON.stringify(allVotes));
+        localStorage.setItem(LOCAL_DATA_KEYS.eventState, JSON.stringify(eventState));
+      } catch (e) {}
+    }
+
+    function loadLocalData() {
+      try {
+        const nominees = JSON.parse(localStorage.getItem(LOCAL_DATA_KEYS.nominees) || '[]');
+        if (Array.isArray(nominees)) allNominees = nominees;
+        const voters = JSON.parse(localStorage.getItem(LOCAL_DATA_KEYS.voters) || '[]');
+        if (Array.isArray(voters)) allVoters = voters;
+        const votes = JSON.parse(localStorage.getItem(LOCAL_DATA_KEYS.votes) || '[]');
+        if (Array.isArray(votes)) allVotes = votes;
+        const savedState = JSON.parse(localStorage.getItem(LOCAL_DATA_KEYS.eventState) || 'null');
+        if (savedState && typeof savedState === 'object') {
+          eventState = { ...eventState, ...savedState };
+        }
+      } catch (e) {}
+    }
+
     async function initFirebase() {
       try {
-        if (typeof __firebase_config !== 'undefined' && __firebase_config) {
-          const firebaseConfig = JSON.parse(__firebase_config);
+        const firebaseConfig =
+          typeof __firebase_config !== 'undefined' && __firebase_config
+            ? JSON.parse(__firebase_config)
+            : FIREBASE_CONFIG;
+        if (firebaseConfig) {
           appId = typeof __app_id !== 'undefined' ? __app_id : 'rckt-gala-2k26';
           const app = initializeApp(firebaseConfig);
           auth = getAuth(app);
@@ -1444,6 +1488,8 @@
           }
           addedCount++;
         }
+
+        saveLocalData();
 
         if (nominationMode === 'self' && rawName) {
           activeVoterName = rawName;
@@ -1910,6 +1956,7 @@
         } else {
           allVoters.push({ voterName: activeVoterName });
           allVotes.push({ docId: 'local-' + Date.now(), ...votePayload });
+          saveLocalData();
         }
 
         const ticketId = 'RCKT-' + Math.floor(1000 + Math.random() * 9000);
@@ -2036,6 +2083,7 @@
     window.setGlobalPhase = async function(newPhase, isAutomatic = false) {
       eventState.phase = newPhase;
       applyGlobalPhaseUI();
+      saveLocalData();
 
       try {
         if (db && currentUser) {
@@ -2084,6 +2132,7 @@
       autoSwitchTriggered = false;
 
       applyGlobalPhaseUI();
+      saveLocalData();
 
       try {
         if (db && currentUser) {
@@ -2282,6 +2331,7 @@
           });
         } else {
           allNominees.push({ docId: 'local-' + Date.now(), ...payload });
+          saveLocalData();
           renderAdminNominees();
           renderMural();
         }
@@ -2299,6 +2349,7 @@
           await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'nominees', docId));
         } else {
           allNominees = allNominees.filter((n) => n.docId !== docId);
+          saveLocalData();
           renderAdminNominees();
           renderMural();
         }
@@ -2472,8 +2523,10 @@
       }
     } catch (e) {}
 
+    loadLocalData();
     renderStage1Categories();
     renderMural();
+    updateAdminCounters();
     applyGlobalPhaseUI();
     startCountdownLoop();
     initFirebase();
